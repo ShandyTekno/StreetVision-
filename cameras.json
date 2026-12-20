@@ -1,0 +1,312 @@
+{
+  "kedaton_mbk": {
+    "name": "CCTV Depan Puskesmas Kedaton (Bawah Flyover MBK)",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_176/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        1737,
+        265
+      ],
+      [
+        587,
+        679
+      ],
+      [
+        549,
+        389
+      ],
+      [
+        1163,
+        152
+      ]
+    ],
+    "zone_width_meters": 14.0,
+    "zone_length_meters": 15.0
+  },
+  "depan_gereja_live": {
+    "name": "CCTV Depan Gereja Katedral TJK (Live)",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_20/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        305,
+        295
+      ],
+      [
+        780,
+        205
+      ],
+      [
+        1060,
+        335
+      ],
+      [
+        340,
+        510
+      ]
+    ],
+    "zone_width_meters": 7.0,
+    "zone_length_meters": 10.0
+  },
+  "pelita_enggal": {
+    "name": "CCTV Kelurahan Pelita Enggal",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_91/main_stream.m3u8",
+    "calibration_mode": "auto"
+  },
+  "flyover_kedaton": {
+    "name": "CCTV Depan Flyover Kedaton",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_190/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        720,
+        606
+      ],
+      [
+        1518,
+        1073
+      ],
+      [
+        1910,
+        696
+      ],
+      [
+        1017,
+        393
+      ]
+    ],
+    "zone_width_meters": 7.0,
+    "zone_length_meters": 10.0
+  },
+  "underpass_unila": {
+    "name": "CCTV Underpass Unila",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_311/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        200,
+        438
+      ],
+      [
+        961,
+        423
+      ],
+      [
+        834,
+        191
+      ],
+      [
+        339,
+        198
+      ]
+    ],
+    "zone_width_meters": 7.0,
+    "zone_length_meters": 10.0
+  },
+  "antasari_1": {
+    "name": "CCTV Jalan Pangeran Antasari 1",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_299/main_stream.m3u8",
+    "calibration_mode": "auto"
+  },
+  "tugu_juang_ptz": {
+    "name": "CCTV Taman Tugu Juang PTZ",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_294/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        1010,
+        856
+      ],
+      [
+        1910,
+        840
+      ],
+      [
+        1640,
+        542
+      ],
+      [
+        1010,
+        542
+      ]
+    ],
+    "zone_width_meters": 14.0,
+    "zone_length_meters": 15.0
+  },
+  "antasari_2": {
+    "name": "CCTV Jalan Pangeran Antasari 2",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_300/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        924,
+        447
+      ],
+      [
+        275,
+        425
+      ],
+      [
+        404,
+        237
+      ],
+      [
+        745,
+        232
+      ]
+    ],
+    "zone_width_meters": 7.0,
+    "zone_length_meters": 10.0
+  },
+  "diponegoro_jembatan": {
+    "name": "CCTV Jl. Diponegoro (Arah Jembatan)",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_257/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        167,
+        320
+      ],
+      [
+        861,
+        622
+      ],
+      [
+        1061,
+        345
+      ],
+      [
+        468,
+        221
+      ]
+    ],
+    "zone_width_meters": 14.0,
+    "zone_length_meters": 15.0
+  },
+  "sd2_rajabasa": {
+    "name": "CCTV Depan SD 2 Rajabasa",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_313/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        2,
+        849
+      ],
+      [
+        1912,
+        825
+      ],
+      [
+        1425,
+        411
+      ],
+      [
+        306,
+        422
+      ]
+    ],
+    "zone_width_meters": 14.0,
+    "zone_length_meters": 15.0
+  },
+  "puskesmas_sukaraja": {
+    "name": "CCTV Depan Puskesmas Sukaraja",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_277/main_stream.m3u8",
+    "calibration_mode": "auto",
+    "homography_points": [
+      [
+        305,
+        812
+      ],
+      [
+        1831,
+        715
+      ],
+      [
+        1500,
+        430
+      ],
+      [
+        619,
+        475
+      ]
+    ],
+    "zone_width_meters": 7.0,
+    "zone_length_meters": 10.0
+  },
+  "gacoan_urip_live": {
+    "name": "CCTV Depan Gacoan Urip (Live)",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_308/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        184,
+        384
+      ],
+      [
+        1012,
+        616
+      ],
+      [
+        1044,
+        274
+      ],
+      [
+        531,
+        174
+      ]
+    ],
+    "zone_width_meters": 7.0,
+    "zone_length_meters": 10.0
+  },
+  "pasar_tugu": {
+    "name": "CCTV Pasar Tugu",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_27/main_stream.m3u8",
+    "calibration_mode": "homography",
+    "homography_points": [
+      [
+        1620,
+        1070
+      ],
+      [
+        703,
+        564
+      ],
+      [
+        1204,
+        388
+      ],
+      [
+        1884,
+        621
+      ]
+    ],
+    "zone_width_meters": 7.0,
+    "zone_length_meters": 10.0
+  },
+  "tugu_adipura": {
+    "name": "CCTV Tugu Adipura",
+    "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_29/main_stream.m3u8",
+    "calibration_mode": "auto",
+    "homography_points": [
+      [
+        384,
+        361
+      ],
+      [
+        722,
+        717
+      ],
+      [
+        1276,
+        470
+      ],
+      [
+        781,
+        230
+      ]
+    ],
+    "zone_width_meters": 7.0,
+    "zone_length_meters": 10.0
+  }
+}

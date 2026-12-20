@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreetVision AI — Traffic & Speed Monitor</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#0F172A',
+            'on-surface': '#F8FAFC',
+            'on-surface-variant': '#94A3B8',
+            'surface-container-low': '#111827',
+            'surface-container': '#1E293B',
+            'surface-container-high': '#273549',
+            'outline': '#475569',
+            'outline-variant': '#334155',
+            'primary': '#0EA5E9',
+            'on-primary': '#0F172A',
+            'success': '#22C55E',
+            'on-success': '#0F172A',
+            'success-container': '#052E16',
+            'on-success-container': '#DCFCE7',
+            'warning': '#F59E0B',
+            'warning-container': '#451A03',
+            'on-warning-container': '#FEF3C7',
+            'danger': '#EF4444',
+          },
+          fontFamily: {
+            'sans': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    html {
+      font-size: 90%;
+    }
+    .video-wrap:fullscreen {
+      background: #000;
+      width: 100vw;
+      height: 100vh;
+    }
+    .video-wrap:fullscreen img {
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col">
+
+  <!-- Top Navbar -->
+  <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+    <div class="max-w-[1260px] mx-auto px-4 lg:px-5 h-14 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-6 min-w-0">
+        <a href="#" onclick="switchTab('monitoring'); return false;" class="flex items-center gap-2.5 shrink-0">
+          <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+            <i data-lucide="scan-eye" class="w-4 h-4"></i>
+          </div>
+          <span class="font-semibold text-[15px] tracking-tight text-on-surface">StreetVision AI</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-1" aria-label="Navigasi Utama">
+          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">Dashboard</button>
+          <button type="button" data-tab="monitoring" onclick="switchTab('monitoring')" class="nav-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-primary text-on-primary transition-colors">Monitoring</button>
+          <button type="button" data-tab="riwayat" onclick="switchTab('riwayat')" class="nav-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">Riwayat</button>
+          <button type="button" data-tab="pengaturan" onclick="switchTab('pengaturan')" class="nav-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">Pengaturan</button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span id="navStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container border border-success text-[11px] font-semibold tracking-wide">
+          <span id="navStatusDot" class="w-2 h-2 rounded-full bg-success"></span>
+          <span id="camStatus">CONNECTING</span>
+        </span>
+        <button type="button" onclick="toggleMobileNav()" aria-label="Buka menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container border border-outline text-on-surface">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <nav id="mobile-nav" class="hidden md:hidden border-t border-outline-variant bg-surface-container-low px-4 py-2 flex flex-col gap-1">
+      <button type="button" data-tab="dashboard" onclick="switchTab('dashboard'); toggleMobileNav();" class="nav-btn-m text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-on-surface-variant">Dashboard</button>
+      <button type="button" data-tab="monitoring" onclick="switchTab('monitoring'); toggleMobileNav();" class="nav-btn-m text-left px-3 py-2 rounded-lg text-[13px] font-semibold bg-primary text-on-primary">Monitoring</button>
+      <button type="button" data-tab="riwayat" onclick="switchTab('riwayat'); toggleMobileNav();" class="nav-btn-m text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-on-surface-variant">Riwayat</button>
+      <button type="button" data-tab="pengaturan" onclick="switchTab('pengaturan'); toggleMobileNav();" class="nav-btn-m text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-on-surface-variant">Pengaturan</button>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-[1260px] w-full mx-auto p-3 lg:p-5 flex flex-col gap-5">
+
+    <!-- ==================== TAB: MONITORING ==================== -->
+    <div id="tab-monitoring" class="tab-panel flex flex-col gap-6">
+      <!-- Top Control Bar -->
+      <section class="flex flex-wrap items-center justify-between gap-4 bg-surface-container border border-outline-variant rounded-xl p-4">
+        <div class="flex items-center gap-3 flex-wrap">
+          <label for="cameraSelect" class="text-[12px] font-medium text-on-surface-variant">Pilih CCTV:</label>
+          <select id="cameraSelect" class="bg-surface-container-low border border-outline rounded-lg px-3 py-1.5 text-[13px] font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"></select>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button type="button" id="overlayBtn" onclick="toggleOverlay()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-surface-container-high border border-outline text-[13px] font-semibold text-on-surface hover:border-primary transition-colors">
+            <i data-lucide="eye-off" class="w-4 h-4 text-primary"></i>
+            <span id="overlayBtnText">Sembunyikan Garis</span>
+          </button>
+          <button type="button" onclick="openCalibrate()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-surface-container-high border border-outline text-[13px] font-semibold text-on-surface hover:border-primary transition-colors">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-primary"></i>
+            <span>Kalibrasi 4-Titik</span>
+          </button>
+          <button type="button" onclick="openAddCamera()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-90 transition-opacity">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah CCTV</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Two-Column Layout -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left (8 cols): Live Video -->
+        <div class="lg:col-span-8 flex flex-col gap-3">
+          <div class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
+            <div class="px-4 py-2.5 border-b border-outline-variant flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container border border-success text-[11px] font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+                  <span>LIVE</span>
+                </span>
+                <span id="activeCamTitle" class="text-[13px] font-semibold text-on-surface">-</span>
+              </div>
+              <div class="flex items-center gap-4 font-mono text-[11px] text-on-surface-variant tabular-nums">
+                <span id="videoRes">1280×720</span>
+                <span id="videoClock">--:--:--</span>
+              </div>
+            </div>
+
+            <div class="video-wrap relative w-full aspect-video bg-surface-container-low overflow-hidden flex items-center justify-center" id="videoWrap">
+              <img id="videoFeed" src="" alt="Live CCTV Feed" class="w-full h-full object-contain" />
+              <button type="button" id="fsBtn" onclick="toggleFullscreen()" title="Perbesar Layar (Fullscreen)" class="absolute top-3 right-3 w-9 h-9 rounded-lg bg-surface/80 border border-outline text-on-surface flex items-center justify-center hover:bg-primary hover:text-on-primary hover:border-primary transition-colors">
+                <svg id="fsIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-on-surface-variant">
+            <div class="flex items-center gap-4 flex-wrap">
+              <span>Mode: <strong id="modeLabel" class="text-on-surface">-</strong></span>
+              <span>Zona: <strong id="distLabel" class="text-on-surface">-</strong></span>
+            </div>
+            <span class="font-mono text-[11px]">YOLOv8n + ByteTrack · FastAPI · FFmpeg</span>
+          </div>
+        </div>
+
+        <!-- Right (4 cols): Stats + Recent Table -->
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <div class="grid grid-cols-2 gap-2.5">
+            <article class="col-span-2 bg-surface-container border border-outline-variant rounded-xl p-4 flex items-center justify-between">
+              <span class="text-[12px] font-medium text-on-surface-variant">Rata-rata Kecepatan</span>
+              <span class="text-[22px] font-bold text-primary font-mono tabular-nums"><span id="avgSpeed">0.0</span> <span class="text-[13px] font-semibold">km/jam</span></span>
+            </article>
+            <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
+              <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Mobil</span>
+              <span id="cntCar" class="text-[22px] font-bold text-on-surface tabular-nums">0</span>
+            </article>
+            <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
+              <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Motor</span>
+              <span id="cntMoto" class="text-[22px] font-bold text-on-surface tabular-nums">0</span>
+            </article>
+            <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
+              <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Bus</span>
+              <span id="cntBus" class="text-[22px] font-bold text-on-surface tabular-nums">0</span>
+            </article>
+            <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
+              <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Truk</span>
+              <span id="cntTruck" class="text-[22px] font-bold text-on-surface tabular-nums">0</span>
+            </article>
+          </div>
+
+          <article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col">
+            <header class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between">
+              <h2 class="text-[14px] font-semibold text-on-surface">Kendaraan Melintas Terbaru</h2>
+              <span class="text-[11px] font-semibold text-success">LIVE</span>
+            </header>
+            <div class="max-h-72 overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-surface-container-low border-b border-outline-variant">
+                  <tr>
+                    <th class="px-3 py-2 text-[11px] font-semibold text-on-surface-variant">ID</th>
+                    <th class="px-3 py-2 text-[11px] font-semibold text-on-surface-variant">Jenis</th>
+                    <th class="px-3 py-2 text-[11px] font-semibold text-on-surface-variant">Kecepatan</th>
+                    <th class="px-3 py-2 text-[11px] font-semibold text-on-surface-variant">Waktu</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsBody" class="divide-y divide-outline-variant text-[12px]"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB: DASHBOARD ==================== -->
+    <div id="tab-dashboard" class="tab-panel hidden flex flex-col gap-6">
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-on-surface-variant">Rata-rata Kecepatan</span>
+          <span class="text-[26px] font-bold text-primary font-mono tabular-nums"><span id="dashAvgSpeed">0.0</span> <span class="text-[13px]">km/j</span></span>
+        </article>
+        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Mobil</span>
+          <span id="dashCar" class="text-[26px] font-bold text-on-surface tabular-nums">0</span>
+        </article>
+        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Motor</span>
+          <span id="dashMoto" class="text-[26px] font-bold text-on-surface tabular-nums">0</span>
+        </article>
+        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Bus</span>
+          <span id="dashBus" class="text-[26px] font-bold text-on-surface tabular-nums">0</span>
+        </article>
+        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
+          <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Truk</span>
+          <span id="dashTruck" class="text-[26px] font-bold text-on-surface tabular-nums">0</span>
+        </article>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <article class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-[18px] font-semibold text-on-surface">Kamera Aktif Saat Ini</h2>
+              <p id="dashActiveName" class="text-[13px] text-on-surface-variant mt-0.5">-</p>
+            </div>
+            <button type="button" onclick="switchTab('monitoring')" class="px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-90">Buka Monitoring Penuh</button>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-[13px]">
+            <div class="bg-surface-container-low border border-outline-variant rounded-lg p-3">
+              <div class="text-on-surface-variant text-[12px]">Mode Kalibrasi</div>
+              <div id="dashMode" class="font-semibold text-on-surface mt-1">-</div>
+            </div>
+            <div class="bg-surface-container-low border border-outline-variant rounded-lg p-3">
+              <div class="text-on-surface-variant text-[12px]">Sampel Kecepatan</div>
+              <div id="dashSamples" class="font-semibold text-on-surface mt-1 font-mono">0 kendaraan</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
+          <h2 class="text-[18px] font-semibold text-on-surface">Daftar CCTV Terhubung</h2>
+          <div id="dashCameraList" class="flex flex-col gap-2 max-h-80 overflow-y-auto"></div>
+        </article>
+      </section>
+    </div>
+
+    <!-- ==================== TAB: RIWAYAT ==================== -->
+    <div id="tab-riwayat" class="tab-panel hidden flex flex-col gap-6">
+      <section class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-wrap">
+          <label for="histFilterType" class="text-[12px] font-medium text-on-surface-variant">Filter Jenis:</label>
+          <select id="histFilterType" onchange="renderHistoryTable()" class="bg-surface-container-low border border-outline rounded-lg px-3 py-1.5 text-[13px] text-on-surface">
+            <option value="all">Semua Kendaraan</option>
+            <option value="car">Mobil (Car)</option>
+            <option value="motorcycle">Motor (Motorcycle)</option>
+            <option value="bus">Bus</option>
+            <option value="truck">Truk (Truck)</option>
+          </select>
+        </div>
+        <button type="button" onclick="exportCsv()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-90">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Export CSV</span>
+        </button>
+      </section>
+
+      <section class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
+        <header class="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
+          <h2 class="text-[16px] font-semibold text-on-surface">Tabel Riwayat Kendaraan</h2>
+          <span id="histCamName" class="text-[12px] text-on-surface-variant">-</span>
+        </header>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low border-b border-outline-variant">
+              <tr>
+                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Tracking ID</th>
+                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Jenis Kendaraan</th>
+                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Arah</th>
+                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Kecepatan</th>
+                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="histBody" class="divide-y divide-outline-variant text-[13px]"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB: PENGATURAN ==================== -->
+    <div id="tab-pengaturan" class="tab-panel hidden flex flex-col gap-6">
+      <section class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 class="text-[18px] font-semibold text-on-surface">Daftar Sumber CCTV</h2>
+            <p class="text-[13px] text-on-surface-variant">Kelola stream CCTV dan mode kalibrasi yang tersimpan di cameras.json.</p>
+          </div>
+          <button type="button" onclick="openAddCamera()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah CCTV</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low border-b border-outline-variant">
+              <tr>
+                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Nama CCTV</th>
+                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Sumber Stream</th>
+                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="settingsCamBody" class="divide-y divide-outline-variant text-[13px]"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Kalibrasi 4-Titik Homography -->
+  <div id="calModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="bg-surface-container border border-outline-variant rounded-xl p-5 max-w-[920px] w-full max-h-[92vh] overflow-y-auto flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-semibold text-on-surface">Kalibrasi 4-Titik Homography</h2>
+        <button type="button" onclick="closeCalibrate()" class="px-3 py-1 rounded-lg bg-surface-container-high border border-outline text-[12px] font-semibold text-on-surface-variant hover:text-on-surface">Tutup</button>
+      </div>
+      <p id="calStepText" class="text-[13px] text-on-surface-variant">Klik 4 sudut kotak jalan berurutan: Kiri Atas → Kanan Atas → Kanan Bawah → Kiri Bawah.</p>
+      <canvas id="calCanvas" class="w-full h-auto rounded-lg border border-outline-variant cursor-crosshair bg-surface-container-low"></canvas>
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-3 text-[13px]">
+          <label class="flex items-center gap-2 text-on-surface-variant">Lebar (m):
+            <input type="number" id="calWidth" step="0.5" min="1" value="7" class="w-20 bg-surface-container-low border border-outline rounded-lg px-2.5 py-1 text-on-surface font-mono" />
+          </label>
+          <label class="flex items-center gap-2 text-on-surface-variant">Panjang (m):
+            <input type="number" id="calLength" step="0.5" min="1" value="10" class="w-20 bg-surface-container-low border border-outline rounded-lg px-2.5 py-1 text-on-surface font-mono" />
+          </label>
+          <button type="button" onclick="resetCalPoints()" class="px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline text-[12px] font-semibold text-on-surface">Reset Titik</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="useAutoScale()" class="px-3.5 py-1.5 rounded-lg bg-surface-container-high border border-outline text-[13px] font-semibold text-on-surface hover:border-primary">Pakai Auto-Scale</button>
+          <button type="button" onclick="saveCalibration()" class="px-4 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold">Simpan Kalibrasi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah CCTV -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="bg-surface-container border border-outline-variant rounded-xl p-5 max-w-[480px] w-full flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-[18px] font-semibold text-on-surface">Tambah Sumber CCTV</h2>
+        <button type="button" onclick="closeAddCamera()" class="px-3 py-1 rounded-lg bg-surface-container-high border border-outline text-[12px] font-semibold text-on-surface-variant hover:text-on-surface">Tutup</button>
+      </div>
+      <div class="flex flex-col gap-3">
+        <input id="newCamId" placeholder="ID Kamera (contoh: bundaran_tugu)" class="bg-surface-container-low border border-outline rounded-lg px-3 py-2 text-[13px] text-on-surface" />
+        <input id="newCamName" placeholder="Nama CCTV (contoh: CCTV Bundaran Tugu)" class="bg-surface-container-low border border-outline rounded-lg px-3 py-2 text-[13px] text-on-surface" />
+        <input id="newCamSource" placeholder="URL .m3u8 / RTSP / nama file .mp4" class="bg-surface-container-low border border-outline rounded-lg px-3 py-2 text-[13px] text-on-surface" />
+        <button type="button" onclick="submitNewCamera()" class="px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold">Simpan CCTV</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let camerasList = [];
+    let currentCam = null;
+    let showOverlay = true;
+    let latestStats = null;
+    let calPoints = [];
+    let snapshotImg = new Image();
+
+    function toggleMobileNav() {
+      document.getElementById('mobile-nav').classList.toggle('hidden');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-primary', active);
+        btn.classList.toggle('text-on-primary', active);
+        btn.classList.toggle('text-on-surface-variant', !active);
+      });
+    }
+
+    async function loadCameras(selectId = null) {
+      const res = await fetch('/api/cameras');
+      camerasList = await res.json();
+      const sel = document.getElementById('cameraSelect');
+      sel.innerHTML = camerasList.map(c => `<option value="${c.cam_id}">${c.name}</option>`).join('');
+      if (selectId) sel.value = selectId;
+      renderCameraLists();
+      if (sel.value) switchCamera(sel.value);
+    }
+
+    function renderCameraLists() {
+      const dashList = document.getElementById('dashCameraList');
+      dashList.innerHTML = camerasList.map(c => `
+        <button type="button" onclick="switchCamera('${c.cam_id}'); switchTab('monitoring');" class="w-full text-left p-3 rounded-lg bg-surface-container-low border ${c.cam_id === currentCam ? 'border-primary' : 'border-outline-variant'} hover:border-primary flex items-center justify-between transition-colors">
+          <div class="min-w-0 pr-2">
+            <div class="text-[13px] font-semibold text-on-surface truncate">${c.name}</div>
+            <div class="font-mono text-[11px] text-on-surface-variant truncate">${c.cam_id}</div>
+          </div>
+          <span class="text-[11px] font-semibold ${c.cam_id === currentCam ? 'text-success' : 'text-on-surface-variant'}">${c.cam_id === currentCam ? 'AKTIF' : 'PILIH'}</span>
+        </button>
+      `).join('');
+
+      const settingsBody = document.getElementById('settingsCamBody');
+      settingsBody.innerHTML = camerasList.map(c => `
+        <tr class="hover:bg-surface-container-high">
+          <td class="px-4 py-2.5 font-semibold text-on-surface">${c.name}</td>
+          <td class="px-4 py-2.5 font-mono text-[11px] text-on-surface-variant max-w-md truncate">${c.source}</td>
+          <td class="px-4 py-2.5">
+            <button type="button" onclick="switchCamera('${c.cam_id}'); switchTab('monitoring');" class="px-2.5 py-1 rounded bg-surface-container-high border border-outline text-[11px] font-semibold text-on-surface hover:border-primary">Buka</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function switchCamera(camId) {
+      currentCam = camId;
+      document.getElementById('cameraSelect').value = camId;
+      const camObj = camerasList.find(c => c.cam_id === camId);
+      const camName = camObj ? camObj.name : camId;
+      document.getElementById('activeCamTitle').textContent = camName;
+      document.getElementById('dashActiveName').textContent = camName;
+      document.getElementById('histCamName').textContent = camName;
+
+      const img = document.getElementById('videoFeed');
+      img.removeAttribute('src');
+      setTimeout(() => {
+        img.src = `/api/cameras/${camId}/video_feed?t=${Date.now()}`;
+      }, 50);
+
+      renderCameraLists();
+      fetchStats();
+    }
+
+    document.getElementById('cameraSelect').addEventListener('change', (e) => {
+      switchCamera(e.target.value);
+    });
+
+    async function fetchStats() {
+      if (!currentCam) return;
+      try {
+        const res = await fetch(`/api/cameras/${currentCam}/stats`);
+        const data = await res.json();
+        latestStats = data;
+
+        const statusRaw = (data.status || 'idle').toLowerCase();
+        const statusText = statusRaw.toUpperCase();
+        const badge = document.getElementById('navStatusBadge');
+        const dot = document.getElementById('navStatusDot');
+        document.getElementById('camStatus').textContent = statusText;
+        if (statusRaw === 'running') {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container border border-success text-[11px] font-semibold tracking-wide';
+          dot.className = 'w-2 h-2 rounded-full bg-success';
+        } else if (statusRaw === 'reconnecting' || statusRaw === 'ffmpeg not found') {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-950 text-red-200 border border-danger text-[11px] font-semibold tracking-wide';
+          dot.className = 'w-2 h-2 rounded-full bg-danger';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container border border-warning text-[11px] font-semibold tracking-wide';
+          dot.className = 'w-2 h-2 rounded-full bg-warning';
+        }
+
+        const fpsVal = (data.fps ?? 0).toFixed(1);
+        document.getElementById('videoRes').textContent = `${data.frame_width}×${data.frame_height} · ${fpsVal} FPS`;
+        document.getElementById('videoClock').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+
+        showOverlay = data.show_overlay !== false;
+        document.getElementById('overlayBtnText').textContent = showOverlay ? 'Sembunyikan Garis' : 'Tampilkan Garis';
+
+        const modeText = data.calibration_mode === 'homography' ? '4-Point Homography' : 'Auto-Scale (Otomatis)';
+        const zoneText = data.calibration_mode === 'homography'
+          ? `${data.zone_width_meters} × ${data.zone_length_meters} m`
+          : 'Otomatis (~2.0 m lebar mobil)';
+
+        document.getElementById('modeLabel').textContent = modeText;
+        document.getElementById('distLabel').textContent = zoneText;
+        document.getElementById('dashMode').textContent = `${modeText} (${zoneText})`;
+        document.getElementById('dashSamples').textContent = `${data.speed_sample_count} kendaraan · ${fpsVal} FPS`;
+
+        const avg = data.avg_speed_kmh.toFixed(1);
+        document.getElementById('avgSpeed').textContent = avg;
+        document.getElementById('dashAvgSpeed').textContent = avg;
+
+        document.getElementById('cntCar').textContent = data.counts.car;
+        document.getElementById('cntMoto').textContent = data.counts.motorcycle;
+        document.getElementById('cntBus').textContent = data.counts.bus;
+        document.getElementById('cntTruck').textContent = data.counts.truck;
+
+        document.getElementById('dashCar').textContent = data.counts.car;
+        document.getElementById('dashMoto').textContent = data.counts.motorcycle;
+        document.getElementById('dashBus').textContent = data.counts.bus;
+        document.getElementById('dashTruck').textContent = data.counts.truck;
+
+        document.getElementById('eventsBody').innerHTML = data.recent_events.map(ev => `
+          <tr class="hover:bg-surface-container-high">
+            <td class="px-3 py-2 font-mono text-primary tabular-nums">#${ev.id}</td>
+            <td class="px-3 py-2 text-on-surface">${ev.type}</td>
+            <td class="px-3 py-2 font-mono text-on-surface tabular-nums">${ev.speed_kmh !== null ? ev.speed_kmh + ' km/h' : '-'}</td>
+            <td class="px-3 py-2 font-mono text-on-surface-variant tabular-nums">${ev.time}</td>
+          </tr>
+        `).join('');
+
+        renderHistoryTable();
+      } catch (_) {}
+    }
+
+    function renderHistoryTable() {
+      if (!latestStats) return;
+      const filter = document.getElementById('histFilterType').value;
+      const rows = latestStats.recent_events.filter(ev => filter === 'all' || ev.type === filter);
+      document.getElementById('histBody').innerHTML = rows.map(ev => `
+        <tr class="hover:bg-surface-container-high">
+          <td class="px-4 py-2.5 font-mono text-primary tabular-nums">#${ev.id}</td>
+          <td class="px-4 py-2.5 text-on-surface">${ev.type}</td>
+          <td class="px-4 py-2.5 font-mono text-[11px] text-on-surface-variant">${ev.direction}</td>
+          <td class="px-4 py-2.5 font-mono text-on-surface tabular-nums">${ev.speed_kmh !== null ? ev.speed_kmh + ' km/h' : '-'}</td>
+          <td class="px-4 py-2.5 font-mono text-on-surface-variant tabular-nums">${ev.time}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportCsv() {
+      if (!latestStats || !latestStats.recent_events.length) {
+        return alert('Belum ada data kendaraan melintas untuk di-export.');
+      }
+      const header = 'ID,Jenis,Arah,Kecepatan_kmh,Waktu\n';
+      const body = latestStats.recent_events.map(ev =>
+        `${ev.id},${ev.type},${ev.direction},${ev.speed_kmh ?? ''},${ev.time}`
+      ).join('\n');
+      const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `streetvision_${currentCam}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    setInterval(fetchStats, 1000);
+
+    function toggleFullscreen() {
+      const wrap = document.getElementById('videoWrap');
+      if (!document.fullscreenElement) {
+        wrap.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = !!document.fullscreenElement;
+      document.getElementById('fsIcon').innerHTML = isFs
+        ? '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>'
+        : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
+    });
+
+    async function toggleOverlay() {
+      if (!currentCam) return;
+      showOverlay = !showOverlay;
+      document.getElementById('overlayBtnText').textContent = showOverlay ? 'Sembunyikan Garis' : 'Tampilkan Garis';
+      await fetch(`/api/cameras/${currentCam}/overlay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ show: showOverlay })
+      });
+    }
+
+    // --- Kalibrasi 4-Titik ---
+    function openCalibrate() {
+      calPoints = [];
+      const modal = document.getElementById('calModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      snapshotImg = new Image();
+      snapshotImg.onload = () => {
+        const canvas = document.getElementById('calCanvas');
+        canvas.width = snapshotImg.naturalWidth;
+        canvas.height = snapshotImg.naturalHeight;
+        drawCalCanvas();
+      };
+      snapshotImg.src = `/api/cameras/${currentCam}/snapshot?t=${Date.now()}`;
+      updateStepText();
+    }
+
+    function closeCalibrate() {
+      const modal = document.getElementById('calModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function resetCalPoints() {
+      calPoints = [];
+      drawCalCanvas();
+      updateStepText();
+    }
+
+    function updateStepText() {
+      const steps = [
+        '1/4: Klik sudut Kiri Atas (Top-Left) kotak jalan',
+        '2/4: Klik sudut Kanan Atas (Top-Right) kotak jalan',
+        '3/4: Klik sudut Kanan Bawah (Bottom-Right) kotak jalan',
+        '4/4: Klik sudut Kiri Bawah (Bottom-Left) kotak jalan',
+        '4 sudut siap! Isi Lebar & Panjang meter, lalu klik Simpan Kalibrasi.'
+      ];
+      document.getElementById('calStepText').textContent = steps[Math.min(calPoints.length, 4)];
+    }
+
+    function drawCalCanvas() {
+      const canvas = document.getElementById('calCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(snapshotImg, 0, 0);
+
+      if (calPoints.length >= 2) {
+        ctx.strokeStyle = '#0EA5E9';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(calPoints[0][0], calPoints[0][1]);
+        for (let i = 1; i < calPoints.length; i++) ctx.lineTo(calPoints[i][0], calPoints[i][1]);
+        if (calPoints.length === 4) {
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.15)';
+          ctx.fill();
+        }
+        ctx.stroke();
+      }
+
+      if (calPoints.length === 4) {
+        const midL = [(calPoints[0][0] + calPoints[3][0]) / 2, (calPoints[0][1] + calPoints[3][1]) / 2];
+        const midR = [(calPoints[1][0] + calPoints[2][0]) / 2, (calPoints[1][1] + calPoints[2][1]) / 2];
+        ctx.strokeStyle = '#F59E0B';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(midL[0], midL[1]);
+        ctx.lineTo(midR[0], midR[1]);
+        ctx.stroke();
+      }
+
+      const labels = ['TL', 'TR', 'BR', 'BL'];
+      calPoints.forEach((pt, idx) => {
+        ctx.fillStyle = '#0EA5E9';
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FACC15';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(labels[idx], pt[0] + 10, pt[1] - 6);
+      });
+    }
+
+    document.getElementById('calCanvas').addEventListener('click', (e) => {
+      if (calPoints.length >= 4) return;
+      const canvas = e.target;
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.round((e.clientX - rect.left) * (canvas.width / rect.width));
+      const y = Math.round((e.clientY - rect.top) * (canvas.height / rect.height));
+      calPoints.push([x, y]);
+      drawCalCanvas();
+      updateStepText();
+    });
+
+    async function useAutoScale() {
+      await fetch(`/api/cameras/${currentCam}/calibrate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ calibration_mode: 'auto' })
+      });
+      closeCalibrate();
+      fetchStats();
+    }
+
+    async function saveCalibration() {
+      if (calPoints.length < 4) return alert('Klik 4 sudut kotak jalan dulu.');
+      const w_m = parseFloat(document.getElementById('calWidth').value) || 7.0;
+      const l_m = parseFloat(document.getElementById('calLength').value) || 10.0;
+      await fetch(`/api/cameras/${currentCam}/calibrate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          calibration_mode: 'homography',
+          homography_points: calPoints,
+          zone_width_meters: w_m,
+          zone_length_meters: l_m
+        })
+      });
+      closeCalibrate();
+      fetchStats();
+    }
+
+    // --- Tambah CCTV ---
+    function openAddCamera() {
+      const m = document.getElementById('addModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeAddCamera() {
+      const m = document.getElementById('addModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function submitNewCamera() {
+      const cam_id = document.getElementById('newCamId').value.trim();
+      const name = document.getElementById('newCamName').value.trim();
+      const source = document.getElementById('newCamSource').value.trim();
+      if (!cam_id || !name || !source) return alert('Semua field wajib diisi!');
+      const res = await fetch('/api/cameras', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cam_id, name, source })
+      });
+      if (!res.ok) return alert('Gagal menambah kamera (ID mungkin sudah ada).');
+      closeAddCamera();
+      loadCameras(cam_id);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      loadCameras();
+    });
+  </script>
+</body>
+</html>
