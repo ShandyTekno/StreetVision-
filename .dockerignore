@@ -1,0 +1,16 @@
+.git/
+__pycache__/
+*.pyc
+*.mp4
+*.ts
+*.pt
+*.zip
+*.pptx
+roi_*.jpg
+RUN.txt
+cek_*.py
+test_*.py
+detect_vehicle*.py
+configure_line.py
+record_cctv.py
+roi_preview.py

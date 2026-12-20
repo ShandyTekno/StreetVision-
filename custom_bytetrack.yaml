@@ -1,10 +1,10 @@
 tracker_type: bytetrack
 
-track_high_thresh: 0.18
-track_low_thresh: 0.05
-new_track_thresh: 0.18
+track_high_thresh: 0.28
+track_low_thresh: 0.10
+new_track_thresh: 0.32
 
-track_buffer: 60
-match_thresh: 0.75
+track_buffer: 90
+match_thresh: 0.88
 
 fuse_score: true

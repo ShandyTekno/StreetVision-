@@ -2,7 +2,7 @@
   "kedaton_mbk": {
     "name": "CCTV Depan Puskesmas Kedaton (Bawah Flyover MBK)",
     "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_176/main_stream.m3u8",
-    "calibration_mode": "homography",
+    "calibration_mode": "auto",
     "homography_points": [
       [
         1737,
@@ -60,24 +60,24 @@
     "calibration_mode": "homography",
     "homography_points": [
       [
-        720,
-        606
+        1043,
+        429
       ],
       [
-        1518,
-        1073
+        1598,
+        380
       ],
       [
-        1910,
-        696
+        1919,
+        542
       ],
       [
-        1017,
-        393
+        554,
+        664
       ]
     ],
-    "zone_width_meters": 7.0,
-    "zone_length_meters": 10.0
+    "zone_width_meters": 5.5,
+    "zone_length_meters": 9.5
   },
   "underpass_unila": {
     "name": "CCTV Underpass Unila",
@@ -115,29 +115,29 @@
     "calibration_mode": "homography",
     "homography_points": [
       [
-        1010,
-        856
+        433,
+        759
       ],
       [
-        1910,
+        685,
+        561
+      ],
+      [
+        1888,
+        633
+      ],
+      [
+        1625,
         840
-      ],
-      [
-        1640,
-        542
-      ],
-      [
-        1010,
-        542
       ]
     ],
-    "zone_width_meters": 14.0,
-    "zone_length_meters": 15.0
+    "zone_width_meters": 19.5,
+    "zone_length_meters": 23.5
   },
   "antasari_2": {
     "name": "CCTV Jalan Pangeran Antasari 2",
     "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_300/main_stream.m3u8",
-    "calibration_mode": "homography",
+    "calibration_mode": "auto",
     "homography_points": [
       [
         924,
@@ -162,7 +162,7 @@
   "diponegoro_jembatan": {
     "name": "CCTV Jl. Diponegoro (Arah Jembatan)",
     "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_257/main_stream.m3u8",
-    "calibration_mode": "homography",
+    "calibration_mode": "auto",
     "homography_points": [
       [
         167,
@@ -187,7 +187,7 @@
   "sd2_rajabasa": {
     "name": "CCTV Depan SD 2 Rajabasa",
     "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_313/main_stream.m3u8",
-    "calibration_mode": "homography",
+    "calibration_mode": "auto",
     "homography_points": [
       [
         2,
@@ -212,32 +212,32 @@
   "puskesmas_sukaraja": {
     "name": "CCTV Depan Puskesmas Sukaraja",
     "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_277/main_stream.m3u8",
-    "calibration_mode": "auto",
+    "calibration_mode": "homography",
     "homography_points": [
       [
-        305,
-        812
+        670,
+        421
       ],
       [
-        1831,
-        715
+        1516,
+        432
       ],
       [
-        1500,
-        430
+        1830,
+        784
       ],
       [
-        619,
-        475
+        313,
+        749
       ]
     ],
-    "zone_width_meters": 7.0,
-    "zone_length_meters": 10.0
+    "zone_width_meters": 13.5,
+    "zone_length_meters": 15.0
   },
   "gacoan_urip_live": {
     "name": "CCTV Depan Gacoan Urip (Live)",
     "source": "https://seribuwajah.bandarlampungkota.go.id/cctv_308/main_stream.m3u8",
-    "calibration_mode": "homography",
+    "calibration_mode": "auto",
     "homography_points": [
       [
         184,
@@ -265,24 +265,24 @@
     "calibration_mode": "homography",
     "homography_points": [
       [
-        1620,
-        1070
+        1592,
+        1077
       ],
       [
-        703,
-        564
+        387,
+        671
       ],
       [
-        1204,
-        388
+        950,
+        458
       ],
       [
-        1884,
-        621
+        1822,
+        732
       ]
     ],
-    "zone_width_meters": 7.0,
-    "zone_length_meters": 10.0
+    "zone_width_meters": 10.5,
+    "zone_length_meters": 11.0
   },
   "tugu_adipura": {
     "name": "CCTV Tugu Adipura",

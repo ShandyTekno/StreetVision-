@@ -3,575 +3,1741 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StreetVision AI — Traffic & Speed Monitor</title>
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-  <script>
+  <title>StreetVision AI — Smart City Traffic Intelligence</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            'surface': '#0F172A',
-            'on-surface': '#F8FAFC',
-            'on-surface-variant': '#94A3B8',
-            'surface-container-low': '#111827',
-            'surface-container': '#1E293B',
-            'surface-container-high': '#273549',
-            'outline': '#475569',
-            'outline-variant': '#334155',
-            'primary': '#0EA5E9',
-            'on-primary': '#0F172A',
-            'success': '#22C55E',
-            'on-success': '#0F172A',
-            'success-container': '#052E16',
-            'on-success-container': '#DCFCE7',
+            'background': '#080D17',
+            'on-background': '#F1F5F9',
+            'surface-secondary': '#0D1422',
+            'surface': '#111B2C',
+            'on-surface': '#F1F5F9',
+            'surface-elevated': '#172337',
+            'on-surface-elevated': '#F1F5F9',
+            'primary': '#38BDF8',
+            'on-primary': '#080D17',
+            'secondary': '#6366F1',
+            'on-secondary': '#F1F5F9',
+            'success': '#10B981',
+            'on-success': '#080D17',
             'warning': '#F59E0B',
-            'warning-container': '#451A03',
-            'on-warning-container': '#FEF3C7',
+            'on-warning': '#080D17',
             'danger': '#EF4444',
+            'on-danger': '#080D17',
+            'text-primary': '#F1F5F9',
+            'text-secondary': '#94A3B8',
+            'border-subtle': '#1E293B',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '10px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            '2xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '24px',
+            '2xl': '32px',
+            'section': '24px',
           },
           fontFamily: {
-            'sans': ['"Inter"', 'sans-serif'],
+            'display': ['"Inter"', 'sans-serif'],
+            'headline': ['"Inter"', 'sans-serif'],
+            'title': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
             'mono': ['"JetBrains Mono"', 'monospace'],
-          }
-        }
-      }
+          },
+          fontSize: {
+            'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+            'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+            'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-metric': ['26px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'feed-enter': '200ms',
+            'sidebar-toggle': '220ms',
+          },
+        },
+      },
     };
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    html {
-      font-size: 90%;
+    [hidden] { display: none !important; }
+    * { scrollbar-width: thin; scrollbar-color: #172337 #080D17; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #080D17; }
+    ::-webkit-scrollbar-thumb { background: #172337; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #38BDF8; }
+    .sidebar-collapsed { width: 72px !important; }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .brand-text,
+    .sidebar-collapsed .status-details { display: none; }
+    .sidebar-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+    .video-wrap:fullscreen { background: #000; width: 100vw; height: 100vh; }
+    .video-wrap:fullscreen img { object-fit: contain; }
+    @keyframes feedSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .video-wrap:fullscreen {
-      background: #000;
-      width: 100vw;
-      height: 100vh;
-    }
-    .video-wrap:fullscreen img {
-      object-fit: contain;
-    }
+    .feed-item-enter { animation: feedSlideIn 200ms cubic-bezier(0.2, 0, 0, 1); }
   </style>
 </head>
-<body class="bg-surface text-on-surface font-sans antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col">
+<body class="bg-background text-text-primary font-body antialiased selection:bg-primary/25 selection:text-primary">
+  <div class="min-h-screen flex bg-background">
 
-  <!-- Top Navbar -->
-  <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
-    <div class="max-w-[1260px] mx-auto px-4 lg:px-5 h-14 flex items-center justify-between gap-4">
-      <div class="flex items-center gap-6 min-w-0">
-        <a href="#" onclick="switchTab('monitoring'); return false;" class="flex items-center gap-2.5 shrink-0">
-          <div class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center">
-            <i data-lucide="scan-eye" class="w-4 h-4"></i>
-          </div>
-          <span class="font-semibold text-[15px] tracking-tight text-on-surface">StreetVision AI</span>
-        </a>
+    <!-- ==================== COLLAPSIBLE SIDEBAR (DESKTOP) ==================== -->
+    <aside id="app-sidebar" class="hidden lg:flex min-h-screen w-64 shrink-0 bg-surface-secondary border-r border-border-subtle flex-col justify-between transition-[width] duration-sidebar-toggle ease-out sticky top-0 h-screen z-40">
+      <div class="p-lg flex flex-col gap-xl">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between gap-sm">
+          <button type="button" onclick="switchTab('monitoring')" class="flex items-center gap-md min-w-0 text-left">
+            <div class="w-9 h-9 rounded-md bg-primary/15 border border-primary/30 text-primary flex items-center justify-center shrink-0">
+              <i data-lucide="scan-eye" class="w-5 h-5"></i>
+            </div>
+            <div class="brand-text min-w-0">
+              <p class="font-headline text-title-sm text-text-primary leading-tight truncate">StreetVision AI</p>
+              <p class="font-mono text-label-sm text-text-secondary">Smart City CV</p>
+            </div>
+          </button>
+          <button id="sidebar-toggle-btn" type="button" aria-label="Ciutkan sidebar" class="w-8 h-8 rounded-md bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-elevated border border-border-subtle flex items-center justify-center shrink-0 transition-colors duration-state-change">
+            <i data-lucide="panel-left-close" class="w-4 h-4"></i>
+          </button>
+        </div>
 
-        <nav class="hidden md:flex items-center gap-1" aria-label="Navigasi Utama">
-          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">Dashboard</button>
-          <button type="button" data-tab="monitoring" onclick="switchTab('monitoring')" class="nav-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold bg-primary text-on-primary transition-colors">Monitoring</button>
-          <button type="button" data-tab="riwayat" onclick="switchTab('riwayat')" class="nav-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">Riwayat</button>
-          <button type="button" data-tab="pengaturan" onclick="switchTab('pengaturan')" class="nav-btn px-3 py-1.5 rounded-lg text-[13px] font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors">Pengaturan</button>
+        <!-- Primary Navigation -->
+        <nav aria-label="Navigasi Utama" class="flex flex-col gap-xs">
+          <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-item relative flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:text-text-primary hover:bg-surface border border-transparent transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label text-body-sm">Dashboard</span>
+          </button>
+          <button type="button" data-tab="monitoring" onclick="switchTab('monitoring')" class="nav-item relative flex items-center gap-md px-md py-sm rounded-md bg-primary/15 text-primary border border-primary/25 font-medium transition-colors duration-state-change">
+            <i data-lucide="video" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label text-body-sm">Live Monitoring</span>
+          </button>
+          <button type="button" data-tab="riwayat" onclick="switchTab('riwayat')" class="nav-item relative flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:text-text-primary hover:bg-surface border border-transparent transition-colors duration-state-change">
+            <i data-lucide="history" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label text-body-sm">Riwayat Kendaraan</span>
+          </button>
+          <button type="button" data-tab="pengaturan" onclick="switchTab('pengaturan')" class="nav-item relative flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:text-text-primary hover:bg-surface border border-transparent transition-colors duration-state-change">
+            <i data-lucide="settings-2" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label text-body-sm">Pengaturan CCTV</span>
+          </button>
         </nav>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
-        <span id="navStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container border border-success text-[11px] font-semibold tracking-wide">
-          <span id="navStatusDot" class="w-2 h-2 rounded-full bg-success"></span>
-          <span id="camStatus">CONNECTING</span>
-        </span>
-        <button type="button" onclick="toggleMobileNav()" aria-label="Buka menu" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container border border-outline text-on-surface">
-          <i data-lucide="menu" class="w-4 h-4"></i>
-        </button>
+      <!-- Bottom Engine Status -->
+      <div class="p-lg border-t border-border-subtle">
+        <div class="bg-surface rounded-lg p-md border border-border-subtle flex items-center gap-md">
+          <span id="sidebarEngineDot" class="w-2.5 h-2.5 rounded-full bg-warning animate-pulse shrink-0"></span>
+          <div class="status-details min-w-0">
+            <p id="sidebarEngineTitle" class="font-body text-label-md text-text-primary truncate">Menghubungkan...</p>
+            <p id="sidebarEngineSub" class="font-mono text-mono-sm text-text-secondary tabular-nums truncate">YOLOv8n • 0.0 FPS</p>
+          </div>
+        </div>
       </div>
-    </div>
+    </aside>
 
-    <!-- Mobile Nav Drawer -->
-    <nav id="mobile-nav" class="hidden md:hidden border-t border-outline-variant bg-surface-container-low px-4 py-2 flex flex-col gap-1">
-      <button type="button" data-tab="dashboard" onclick="switchTab('dashboard'); toggleMobileNav();" class="nav-btn-m text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-on-surface-variant">Dashboard</button>
-      <button type="button" data-tab="monitoring" onclick="switchTab('monitoring'); toggleMobileNav();" class="nav-btn-m text-left px-3 py-2 rounded-lg text-[13px] font-semibold bg-primary text-on-primary">Monitoring</button>
-      <button type="button" data-tab="riwayat" onclick="switchTab('riwayat'); toggleMobileNav();" class="nav-btn-m text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-on-surface-variant">Riwayat</button>
-      <button type="button" data-tab="pengaturan" onclick="switchTab('pengaturan'); toggleMobileNav();" class="nav-btn-m text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-on-surface-variant">Pengaturan</button>
-    </nav>
-  </header>
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="flex-1 min-w-0 flex flex-col">
 
-  <main class="flex-1 max-w-[1260px] w-full mx-auto p-3 lg:p-5 flex flex-col gap-5">
+      <!-- Sticky Glassmorphic Topbar -->
+      <header class="h-14 sticky top-0 z-30 bg-surface-secondary/80 backdrop-blur-md border-b border-border-subtle px-lg lg:px-xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md min-w-0">
+          <!-- Mobile menu trigger -->
+          <button type="button" onclick="toggleMobileNav()" aria-label="Buka menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-elevated text-text-primary border border-border-subtle">
+            <i data-lucide="menu" class="w-4 h-4"></i>
+          </button>
 
-    <!-- ==================== TAB: MONITORING ==================== -->
-    <div id="tab-monitoring" class="tab-panel flex flex-col gap-6">
-      <!-- Top Control Bar -->
-      <section class="flex flex-wrap items-center justify-between gap-4 bg-surface-container border border-outline-variant rounded-xl p-4">
-        <div class="flex items-center gap-3 flex-wrap">
-          <label for="cameraSelect" class="text-[12px] font-medium text-on-surface-variant">Pilih CCTV:</label>
-          <select id="cameraSelect" class="bg-surface-container-low border border-outline rounded-lg px-3 py-1.5 text-[13px] font-semibold text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"></select>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs text-label-md text-text-secondary min-w-0">
+            <span class="hidden sm:inline">StreetVision AI</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 hidden sm:inline shrink-0"></i>
+            <span id="breadcrumb-current" class="text-text-primary font-medium truncate">Live Monitoring</span>
+          </nav>
         </div>
 
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <button type="button" id="overlayBtn" onclick="toggleOverlay()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-surface-container-high border border-outline text-[13px] font-semibold text-on-surface hover:border-primary transition-colors">
-            <i data-lucide="eye-off" class="w-4 h-4 text-primary"></i>
-            <span id="overlayBtnText">Sembunyikan Garis</span>
+        <div class="flex items-center gap-sm lg:gap-md shrink-0">
+          <div class="hidden md:flex items-center gap-xs px-md py-xs rounded-md bg-surface border border-border-subtle">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-text-secondary"></i>
+            <span id="live-clock" class="font-mono text-mono-sm text-text-primary tabular-nums">--:--:-- WIB</span>
+          </div>
+
+          <span id="navStatusBadge" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning/15 text-warning font-mono text-mono-sm">
+            <span id="navStatusDot" class="w-2 h-2 rounded-full bg-warning animate-pulse"></span>
+            <span id="camStatus">CONNECTING</span>
+          </span>
+
+          <span class="hidden sm:inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary/10 text-primary border border-primary/25 font-mono text-mono-sm tabular-nums">
+            <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+            <span id="topCamCount">0 CCTV</span>
+          </span>
+
+          <button id="fullscreen-btn" type="button" onclick="toggleDocFullscreen()" aria-label="Layar penuh" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-elevated text-text-secondary border border-border-subtle hover:text-text-primary hover:border-primary/40 transition-colors duration-state-change">
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
           </button>
-          <button type="button" onclick="openCalibrate()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-surface-container-high border border-outline text-[13px] font-semibold text-on-surface hover:border-primary transition-colors">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-primary"></i>
-            <span>Kalibrasi 4-Titik</span>
-          </button>
-          <button type="button" onclick="openAddCamera()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-90 transition-opacity">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Tambah CCTV</span>
+
+          <button type="button" onclick="switchTab('pengaturan')" aria-label="Pengaturan CCTV" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-surface-elevated text-text-secondary border border-border-subtle hover:text-text-primary hover:border-primary/40 transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-4 h-4"></i>
           </button>
         </div>
-      </section>
+      </header>
 
-      <!-- Two-Column Layout -->
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Left (8 cols): Live Video -->
-        <div class="lg:col-span-8 flex flex-col gap-3">
-          <div class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
-            <div class="px-4 py-2.5 border-b border-outline-variant flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-container text-on-success-container border border-success text-[11px] font-semibold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
-                  <span>LIVE</span>
-                </span>
-                <span id="activeCamTitle" class="text-[13px] font-semibold text-on-surface">-</span>
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-nav" hidden class="lg:hidden border-b border-border-subtle bg-surface-secondary px-lg py-md flex flex-col gap-xs">
+        <button type="button" data-tab="dashboard" onclick="switchTab('dashboard'); toggleMobileNav();" class="nav-item-m text-left px-md py-sm rounded-md text-body-sm text-text-secondary">Dashboard</button>
+        <button type="button" data-tab="monitoring" onclick="switchTab('monitoring'); toggleMobileNav();" class="nav-item-m text-left px-md py-sm rounded-md text-body-sm bg-primary/15 text-primary font-medium">Live Monitoring</button>
+        <button type="button" data-tab="riwayat" onclick="switchTab('riwayat'); toggleMobileNav();" class="nav-item-m text-left px-md py-sm rounded-md text-body-sm text-text-secondary">Riwayat Kendaraan</button>
+        <button type="button" data-tab="pengaturan" onclick="switchTab('pengaturan'); toggleMobileNav();" class="nav-item-m text-left px-md py-sm rounded-md text-body-sm text-text-secondary">Pengaturan CCTV</button>
+      </nav>
+
+      <!-- ====================================================================== -->
+      <!-- TAB 1: LIVE MONITORING (COMMAND CENTER 70 / 30)                        -->
+      <!-- ====================================================================== -->
+      <main id="tab-monitoring" class="tab-panel flex-1 p-lg lg:p-xl flex flex-col gap-xl max-w-[1680px] w-full mx-auto">
+
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-md">
+          <div>
+            <h1 class="font-headline text-headline-lg text-text-primary">Traffic Command Center</h1>
+            <p class="font-body text-body-sm text-text-secondary">Deteksi objek YOLOv8n, pelacakan ByteTrack, serta estimasi kecepatan 4-Point Homography &amp; AI Auto-Kalibrasi.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-sm">
+            <select id="cameraSelectTop" aria-label="Pilih Kamera CCTV" class="rounded-md bg-surface border border-border-subtle px-md py-sm font-body text-body-sm text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/40 outline-none max-w-[320px]"></select>
+            <button type="button" onclick="openAddCamera()" class="inline-flex items-center gap-xs px-lg py-sm rounded-md bg-primary text-on-primary font-body text-label-md font-semibold hover:opacity-90 transition-opacity">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah CCTV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 70 / 30 Split Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] gap-xl items-start">
+
+          <!-- LEFT 70%: Live Video Feed + Guided Homography Calibration Panel -->
+          <div class="flex flex-col gap-lg min-w-0">
+            <section aria-label="Live Video Feed" id="videoWrap" class="video-wrap relative rounded-2xl overflow-hidden bg-surface-secondary border border-border-subtle shadow-2xl aspect-video flex items-center justify-center">
+              <!-- Live MJPEG Feed -->
+              <img id="videoFeed" src="" alt="Live CCTV Stream" class="w-full h-full object-contain" />
+
+              <!-- Top Glassmorphic Video HUD -->
+              <div class="absolute top-md left-md right-md flex flex-wrap items-center justify-between gap-sm z-20 pointer-events-none">
+                <div class="flex items-center gap-sm bg-surface-secondary/80 backdrop-blur-md px-md py-xs rounded-md border border-border-subtle pointer-events-auto max-w-[65%]">
+                  <span id="hudLivePill" class="inline-flex items-center gap-xs text-success font-mono text-mono-sm font-semibold shrink-0">
+                    <span id="hudLiveDot" class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+                    <span id="hudLiveText">LIVE</span>
+                  </span>
+                  <span class="text-border-subtle">|</span>
+                  <span id="activeCamTitle" class="font-body text-label-md text-text-primary font-medium truncate">-</span>
+                  <span id="videoRes" class="font-mono text-mono-sm text-text-secondary hidden sm:inline tabular-nums shrink-0">1280×720</span>
+                </div>
+
+                <div class="flex items-center gap-sm pointer-events-auto">
+                  <div class="bg-surface-secondary/80 backdrop-blur-md px-md py-xs rounded-md border border-border-subtle flex items-center gap-md">
+                    <span class="font-mono text-mono-sm text-primary tabular-nums"><span id="fpsCounter">0.0</span> FPS</span>
+                    <span class="text-border-subtle hidden sm:inline">|</span>
+                    <span id="videoClock" class="font-mono text-mono-sm text-text-primary tabular-nums hidden sm:inline">--:--:--</span>
+                  </div>
+                  <button type="button" onclick="toggleVideoFullscreen()" aria-label="Perluas video" class="w-8 h-8 rounded-md bg-surface-secondary/80 backdrop-blur-md text-text-primary border border-border-subtle hover:border-primary/50 flex items-center justify-center">
+                    <i data-lucide="expand" class="w-4 h-4"></i>
+                  </button>
+                </div>
               </div>
-              <div class="flex items-center gap-4 font-mono text-[11px] text-on-surface-variant tabular-nums">
-                <span id="videoRes">1280×720</span>
-                <span id="videoClock">--:--:--</span>
+
+              <!-- Real Stream State Overlays -->
+              <div id="state-loading" hidden class="absolute inset-0 z-10 bg-background/85 backdrop-blur-md flex flex-col items-center justify-center gap-md text-center p-xl">
+                <div class="w-10 h-10 rounded-full border-2 border-primary border-t-transparent animate-spin"></div>
+                <p class="font-headline text-title-sm text-text-primary">Memuat Stream FFmpeg &amp; YOLOv8n...</p>
+                <p id="loading-sub" class="font-body text-body-sm text-text-secondary">Menginisialisasi koneksi kamera dan ByteTrack tracker.</p>
+              </div>
+
+              <div id="state-reconnecting" hidden class="absolute inset-0 z-10 bg-background/85 backdrop-blur-md flex flex-col items-center justify-center gap-md text-center p-xl">
+                <div class="w-12 h-12 rounded-full bg-warning/15 text-warning flex items-center justify-center">
+                  <i data-lucide="refresh-cw" class="w-6 h-6 animate-spin"></i>
+                </div>
+                <p class="font-headline text-title-sm text-text-primary">Menghubungkan Ulang Kamera...</p>
+                <p id="reconnecting-sub" class="font-mono text-mono-sm text-warning">Auto-reconnect FFmpeg aktif</p>
+              </div>
+
+              <div id="state-disconnected" hidden class="absolute inset-0 z-10 bg-background/90 backdrop-blur-md flex flex-col items-center justify-center gap-md text-center p-xl">
+                <div class="w-12 h-12 rounded-full bg-danger/15 text-danger border border-danger/40 flex items-center justify-center">
+                  <i data-lucide="wifi-off" class="w-6 h-6"></i>
+                </div>
+                <p class="font-headline text-title-sm text-text-primary">FFmpeg Tidak Ditemukan / Stream Terhenti</p>
+                <p class="font-body text-body-sm text-text-secondary">Periksa instalasi FFmpeg atau sumber URL kamera di Pengaturan CCTV.</p>
+              </div>
+
+              <!-- Floating Bottom Control Toolbar -->
+              <div class="absolute bottom-md left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-xs bg-surface-secondary/85 backdrop-blur-md px-md py-sm rounded-xl border border-border-subtle shadow-xl max-w-[96%]">
+                <button id="overlayBtn" type="button" onclick="toggleOverlay()" class="inline-flex items-center gap-xs px-md py-xs rounded-md bg-primary/15 text-primary border border-primary/30 font-body text-label-md font-medium transition-colors duration-state-change">
+                  <i data-lucide="git-commit-horizontal" class="w-4 h-4"></i>
+                  <span id="overlayBtnText">Sembunyikan Garis</span>
+                </button>
+
+                <button type="button" onclick="openCalibrate()" class="inline-flex items-center gap-xs px-md py-xs rounded-md bg-surface-elevated text-text-primary border border-border-subtle hover:border-secondary/60 font-body text-label-md font-medium transition-colors duration-state-change">
+                  <i data-lucide="crosshair" class="w-4 h-4 text-secondary"></i>
+                  <span>Kalibrasi 4 Titik</span>
+                </button>
+
+                <button type="button" onclick="quickAiCalibrate()" class="inline-flex items-center gap-xs px-md py-xs rounded-md bg-success/15 text-success border border-success/30 hover:bg-success/25 font-body text-label-md font-medium transition-colors duration-state-change">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                  <span>AI Auto-Kalibrasi</span>
+                </button>
+
+                <button type="button" onclick="toggleVideoFullscreen()" aria-label="Fullscreen video" class="w-8 h-8 rounded-md bg-surface-elevated text-text-secondary hover:text-text-primary border border-border-subtle flex items-center justify-center">
+                  <i data-lucide="maximize" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </section>
+
+            <!-- Guided 4-Point Homography & AI Auto-Calibration Panel -->
+            <section id="calibration-panel" class="bg-surface border border-border-subtle rounded-xl p-lg lg:p-xl flex flex-col gap-lg">
+              <div class="flex flex-wrap items-center justify-between gap-md border-b border-border-subtle pb-md">
+                <div class="flex items-center gap-md">
+                  <div class="w-9 h-9 rounded-md bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+                    <i data-lucide="crosshair" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h2 class="font-headline text-headline-md text-text-primary">Kalibrasi 4-Point Homography &amp; AI Auto-Scale</h2>
+                    <p class="font-body text-body-sm text-text-secondary">Transformasi perspektif piksel ke meter aktual untuk estimasi kecepatan dan garis hitung 2 arah.</p>
+                  </div>
+                </div>
+                <span id="calib-status-badge" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary/15 text-primary font-mono text-mono-sm">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                  <span id="modeLabel">-</span>
+                </span>
+              </div>
+
+              <!-- 4 Corner Coordinates Readout -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-md">
+                <div class="bg-surface-secondary border border-secondary/35 rounded-lg p-md flex items-center justify-between">
+                  <div>
+                    <p class="font-body text-label-sm text-text-secondary">Titik 1 (Kiri Atas)</p>
+                    <p id="pt-0-readout" class="font-mono text-mono-sm text-text-primary tabular-nums mt-xs">(-, -)</p>
+                  </div>
+                  <span class="w-6 h-6 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm font-bold flex items-center justify-center">1</span>
+                </div>
+                <div class="bg-surface-secondary border border-secondary/35 rounded-lg p-md flex items-center justify-between">
+                  <div>
+                    <p class="font-body text-label-sm text-text-secondary">Titik 2 (Kanan Atas)</p>
+                    <p id="pt-1-readout" class="font-mono text-mono-sm text-text-primary tabular-nums mt-xs">(-, -)</p>
+                  </div>
+                  <span class="w-6 h-6 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm font-bold flex items-center justify-center">2</span>
+                </div>
+                <div class="bg-surface-secondary border border-secondary/35 rounded-lg p-md flex items-center justify-between">
+                  <div>
+                    <p class="font-body text-label-sm text-text-secondary">Titik 3 (Kanan Bawah)</p>
+                    <p id="pt-2-readout" class="font-mono text-mono-sm text-text-primary tabular-nums mt-xs">(-, -)</p>
+                  </div>
+                  <span class="w-6 h-6 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm font-bold flex items-center justify-center">3</span>
+                </div>
+                <div class="bg-surface-secondary border border-secondary/35 rounded-lg p-md flex items-center justify-between">
+                  <div>
+                    <p class="font-body text-label-sm text-text-secondary">Titik 4 (Kiri Bawah)</p>
+                    <p id="pt-3-readout" class="font-mono text-mono-sm text-text-primary tabular-nums mt-xs">(-, -)</p>
+                  </div>
+                  <span class="w-6 h-6 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm font-bold flex items-center justify-center">4</span>
+                </div>
+              </div>
+
+              <!-- Dimension Inputs & Actions -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-end">
+                <label class="flex flex-col gap-xs">
+                  <span class="font-body text-label-md text-text-secondary">Lebar Zona (meter)</span>
+                  <input id="inlineWidth" type="number" step="0.5" min="1" value="7.0" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-mono text-mono-md text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/40 outline-none" />
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span class="font-body text-label-md text-text-secondary">Panjang Zona (meter)</span>
+                  <input id="inlineLength" type="number" step="0.5" min="1" value="10.0" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-mono text-mono-md text-text-primary focus:border-primary focus:ring-1 focus:ring-primary/40 outline-none" />
+                </label>
+                <div class="sm:col-span-2 flex flex-wrap items-center justify-end gap-sm">
+                  <button type="button" onclick="openCalibrate()" class="px-md py-sm rounded-md bg-surface-elevated text-text-primary hover:border-primary/40 border border-border-subtle font-body text-label-md font-medium">Canvas 4-Titik</button>
+                  <button type="button" onclick="useAutoScale()" class="px-md py-sm rounded-md bg-success/15 text-success hover:bg-success/25 border border-success/30 font-body text-label-md font-medium">Mode AI Otomatis</button>
+                  <button type="button" onclick="saveInlineDimensions()" class="px-lg py-sm rounded-md bg-primary text-on-primary font-body text-label-md font-semibold hover:opacity-90">Simpan Dimensi</button>
+                </div>
+              </div>
+              <p id="calib-feedback" class="font-body text-body-sm text-text-secondary">Zona aktif: <strong id="distLabel" class="text-text-primary">-</strong> · Pipeline: <span class="font-mono text-mono-sm">YOLOv8n + ByteTrack · FastAPI · FFmpeg</span></p>
+            </section>
+          </div>
+
+          <!-- RIGHT 30%: Real-Time Speed Gauge + Category Bento + Live Detection Feed -->
+          <aside aria-label="Analitik Real-Time" class="flex flex-col gap-lg min-w-0">
+
+            <!-- Semi-Circular Speed Gauge Card -->
+            <article class="bg-surface border border-border-subtle rounded-xl p-xl flex flex-col items-center gap-md">
+              <div class="w-full flex items-center justify-between">
+                <h2 class="font-headline text-title-sm text-text-primary">Kecepatan Rata-rata</h2>
+                <span id="speedStatusPill" class="px-sm py-xs rounded-full bg-success/15 text-success font-mono text-mono-sm">Standby</span>
+              </div>
+
+              <div class="relative w-52 h-32 flex items-end justify-center">
+                <svg viewBox="0 0 200 115" class="w-full h-full overflow-visible" role="img" aria-label="Gauge kecepatan rata-rata">
+                  <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#1E293B" stroke-width="14" stroke-linecap="round"></path>
+                  <path id="gauge-arc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#38BDF8" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 251" style="transition: stroke-dasharray 300ms ease-out, stroke 200ms ease;"></path>
+                </svg>
+                <div class="absolute bottom-2 text-center">
+                  <p id="avgSpeed" class="font-mono text-mono-metric text-text-primary tabular-nums">0.0</p>
+                  <p class="font-body text-label-sm text-text-secondary">km/jam</p>
+                </div>
+              </div>
+
+              <div class="w-full grid grid-cols-3 gap-xs text-center pt-sm border-t border-border-subtle">
+                <div>
+                  <span class="block text-label-sm text-success">Normal</span>
+                  <span class="font-mono text-mono-sm text-text-secondary">&lt;60</span>
+                </div>
+                <div>
+                  <span class="block text-label-sm text-warning">Cepat</span>
+                  <span class="font-mono text-mono-sm text-text-secondary">60–100</span>
+                </div>
+                <div>
+                  <span class="block text-label-sm text-danger">Tinggi</span>
+                  <span class="font-mono text-mono-sm text-text-secondary">&gt;100</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 2x2 Compact Vehicle Category Bento -->
+            <div class="grid grid-cols-2 gap-md">
+              <div class="bg-surface border border-border-subtle rounded-lg p-md flex items-center gap-md">
+                <div class="w-9 h-9 rounded-md bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                  <i data-lucide="car" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="text-label-sm text-text-secondary">Mobil</p>
+                  <p id="cntCar" class="font-mono text-headline-md text-text-primary tabular-nums">0</p>
+                </div>
+              </div>
+              <div class="bg-surface border border-border-subtle rounded-lg p-md flex items-center gap-md">
+                <div class="w-9 h-9 rounded-md bg-success/15 text-success flex items-center justify-center shrink-0">
+                  <i data-lucide="bike" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="text-label-sm text-text-secondary">Motor</p>
+                  <p id="cntMoto" class="font-mono text-headline-md text-text-primary tabular-nums">0</p>
+                </div>
+              </div>
+              <div class="bg-surface border border-border-subtle rounded-lg p-md flex items-center gap-md">
+                <div class="w-9 h-9 rounded-md bg-warning/15 text-warning flex items-center justify-center shrink-0">
+                  <i data-lucide="bus" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="text-label-sm text-text-secondary">Bus</p>
+                  <p id="cntBus" class="font-mono text-headline-md text-text-primary tabular-nums">0</p>
+                </div>
+              </div>
+              <div class="bg-surface border border-border-subtle rounded-lg p-md flex items-center gap-md">
+                <div class="w-9 h-9 rounded-md bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+                  <i data-lucide="truck" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="text-label-sm text-text-secondary">Truk</p>
+                  <p id="cntTruck" class="font-mono text-headline-md text-text-primary tabular-nums">0</p>
+                </div>
               </div>
             </div>
 
-            <div class="video-wrap relative w-full aspect-video bg-surface-container-low overflow-hidden flex items-center justify-center" id="videoWrap">
-              <img id="videoFeed" src="" alt="Live CCTV Feed" class="w-full h-full object-contain" />
-              <button type="button" id="fsBtn" onclick="toggleFullscreen()" title="Perbesar Layar (Fullscreen)" class="absolute top-3 right-3 w-9 h-9 rounded-lg bg-surface/80 border border-outline text-on-surface flex items-center justify-center hover:bg-primary hover:text-on-primary hover:border-primary transition-colors">
-                <svg id="fsIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+            <!-- Live Detection Feed -->
+            <section class="bg-surface border border-border-subtle rounded-xl p-lg flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-sm border-b border-border-subtle pb-md">
+                <div>
+                  <h2 class="font-headline text-title-sm text-text-primary">Live Detection Feed</h2>
+                  <p class="text-label-sm text-text-secondary">ByteTrack real-time crossing log</p>
+                </div>
+                <button id="pause-feed-btn" type="button" onclick="toggleFeedPause()" class="inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-elevated text-text-secondary hover:text-text-primary border border-border-subtle font-body text-label-sm">
+                  <i id="pause-feed-icon" data-lucide="pause" class="w-3.5 h-3.5"></i>
+                  <span id="pause-feed-text">Jeda</span>
+                </button>
+              </div>
+
+              <div id="live-feed-list" class="flex flex-col gap-sm max-h-[380px] overflow-y-auto pr-xs">
+                <p class="text-body-sm text-text-secondary text-center py-lg">Menunggu kendaraan melintas garis deteksi...</p>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      <!-- ====================================================================== -->
+      <!-- TAB 2: TRAFFIC OVERVIEW DASHBOARD                                      -->
+      <!-- ====================================================================== -->
+      <main id="tab-dashboard" hidden class="tab-panel flex-1 p-lg lg:p-xl flex flex-col gap-xl max-w-[1600px] w-full mx-auto">
+
+        <!-- Page Heading -->
+        <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-lg">
+          <div>
+            <h1 class="font-headline text-display-lg text-text-primary">Traffic Overview</h1>
+            <p class="font-body text-body-md text-text-secondary mt-xs">Pantau aktivitas lalu lintas, distribusi kendaraan, dan jaringan CCTV Bandar Lampung secara real-time.</p>
+          </div>
+          <div class="flex items-center gap-sm">
+            <span id="dashSessionBadge" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-surface border border-border-subtle font-mono text-mono-sm text-primary tabular-nums">Live Session • 0 sampel</span>
+          </div>
+        </section>
+
+        <!-- 6 Premium KPI Cards -->
+        <section aria-label="Ringkasan KPI Lalu Lintas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-lg items-stretch">
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg hover:bg-surface-elevated hover:-translate-y-0.5 transition-all duration-state-change flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="w-9 h-9 rounded-md bg-primary/15 text-primary flex items-center justify-center"><i data-lucide="gauge" class="w-4 h-4"></i></div>
+              <span class="px-sm py-xs rounded-full bg-primary/15 text-primary font-mono text-mono-sm">LIVE</span>
+            </div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Rata-rata Kecepatan</p>
+              <p class="font-mono text-mono-metric text-text-primary tabular-nums mt-xs"><span id="dashAvgSpeed">0.0</span> <span class="text-body-sm font-body text-text-secondary">km/j</span></p>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg hover:bg-surface-elevated hover:-translate-y-0.5 transition-all duration-state-change flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="w-9 h-9 rounded-md bg-secondary/15 text-secondary flex items-center justify-center"><i data-lucide="activity" class="w-4 h-4"></i></div>
+              <span class="px-sm py-xs rounded-full bg-success/15 text-success font-mono text-mono-sm">TOTAL</span>
+            </div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Total Kendaraan</p>
+              <p id="dashTotal" class="font-mono text-mono-metric text-text-primary tabular-nums mt-xs">0</p>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg hover:bg-surface-elevated hover:-translate-y-0.5 transition-all duration-state-change flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="w-9 h-9 rounded-md bg-primary/15 text-primary flex items-center justify-center"><i data-lucide="car" class="w-4 h-4"></i></div>
+              <span id="dashCarPct" class="px-sm py-xs rounded-full bg-primary/15 text-primary font-mono text-mono-sm tabular-nums">0%</span>
+            </div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Jumlah Mobil</p>
+              <p id="dashCar" class="font-mono text-mono-metric text-text-primary tabular-nums mt-xs">0</p>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg hover:bg-surface-elevated hover:-translate-y-0.5 transition-all duration-state-change flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="w-9 h-9 rounded-md bg-success/15 text-success flex items-center justify-center"><i data-lucide="bike" class="w-4 h-4"></i></div>
+              <span id="dashMotoPct" class="px-sm py-xs rounded-full bg-success/15 text-success font-mono text-mono-sm tabular-nums">0%</span>
+            </div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Jumlah Motor</p>
+              <p id="dashMoto" class="font-mono text-mono-metric text-text-primary tabular-nums mt-xs">0</p>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg hover:bg-surface-elevated hover:-translate-y-0.5 transition-all duration-state-change flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="w-9 h-9 rounded-md bg-warning/15 text-warning flex items-center justify-center"><i data-lucide="bus" class="w-4 h-4"></i></div>
+              <span id="dashBusPct" class="px-sm py-xs rounded-full bg-warning/15 text-warning font-mono text-mono-sm tabular-nums">0%</span>
+            </div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Jumlah Bus</p>
+              <p id="dashBus" class="font-mono text-mono-metric text-text-primary tabular-nums mt-xs">0</p>
+            </div>
+          </article>
+
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg hover:bg-surface-elevated hover:-translate-y-0.5 transition-all duration-state-change flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <div class="w-9 h-9 rounded-md bg-secondary/15 text-secondary flex items-center justify-center"><i data-lucide="truck" class="w-4 h-4"></i></div>
+              <span id="dashTruckPct" class="px-sm py-xs rounded-full bg-secondary/15 text-secondary font-mono text-mono-sm tabular-nums">0%</span>
+            </div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Jumlah Truk</p>
+              <p id="dashTruck" class="font-mono text-mono-metric text-text-primary tabular-nums mt-xs">0</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Asymmetric Bento: Active Camera Card (5 cols) + Traffic Volume Area Chart (7 cols) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+          <article class="lg:col-span-5 bg-surface border border-border-subtle rounded-xl p-xl flex flex-col justify-between gap-lg">
+            <div class="flex items-start justify-between gap-md">
+              <div class="min-w-0">
+                <div class="flex items-center gap-sm">
+                  <h2 class="font-headline text-headline-md text-text-primary">Kamera Aktif</h2>
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success/15 text-success font-mono text-mono-sm">
+                    <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+                    <span>LIVE</span>
+                  </span>
+                </div>
+                <p id="dashActiveName" class="font-body text-body-sm text-text-secondary mt-xs truncate">-</p>
+              </div>
+              <span id="dashActiveId" class="font-mono text-mono-sm text-primary bg-primary/10 px-sm py-xs rounded-sm tabular-nums shrink-0">-</span>
+            </div>
+
+            <div class="relative rounded-lg overflow-hidden border border-border-subtle aspect-video bg-surface-secondary flex items-center justify-center">
+              <img id="dashPreviewImg" src="" alt="Preview CCTV Aktif" class="w-full h-full object-cover" />
+              <div class="absolute top-md left-md flex items-center gap-sm bg-surface-secondary/85 backdrop-blur-md px-sm py-xs rounded-sm border border-border-subtle">
+                <span id="dashPreviewMeta" class="font-mono text-mono-sm text-text-primary tabular-nums">1280×720 • 0.0 FPS</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-md">
+              <div class="bg-surface-secondary rounded-md p-md border border-border-subtle">
+                <p class="font-body text-label-sm text-text-secondary">Kalibrasi</p>
+                <p id="dashMode" class="font-mono text-mono-sm text-success mt-xs truncate">-</p>
+              </div>
+              <div class="bg-surface-secondary rounded-md p-md border border-border-subtle">
+                <p class="font-body text-label-sm text-text-secondary">Dimensi Zona</p>
+                <p id="dashZone" class="font-mono text-mono-sm text-text-primary tabular-nums mt-xs truncate">-</p>
+              </div>
+              <div class="bg-surface-secondary rounded-md p-md border border-border-subtle">
+                <p class="font-body text-label-sm text-text-secondary">Sampel Speed</p>
+                <p id="dashSamples" class="font-mono text-mono-sm text-primary tabular-nums mt-xs">0 unit</p>
+              </div>
+            </div>
+
+            <button type="button" onclick="switchTab('monitoring')" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-primary text-on-primary font-body text-label-md font-semibold hover:opacity-90 transition-opacity">
+              <i data-lucide="video" class="w-4 h-4"></i>
+              <span>Buka Live Monitoring</span>
+            </button>
+          </article>
+
+          <!-- Traffic Volume Over Time (Live SVG Area Chart) -->
+          <article class="lg:col-span-7 bg-surface border border-border-subtle rounded-xl p-xl flex flex-col justify-between gap-lg">
+            <div class="flex flex-wrap items-center justify-between gap-md">
+              <div>
+                <h2 class="font-headline text-headline-md text-text-primary">Traffic Volume Over Time</h2>
+                <p class="font-body text-body-sm text-text-secondary mt-xs">Akumulasi kendaraan terdeteksi sepanjang sesi live</p>
+              </div>
+              <span id="areaPeakReadout" class="font-mono text-mono-sm text-primary bg-primary/10 px-sm py-xs rounded-sm tabular-nums">Total: 0 unit</span>
+            </div>
+
+            <div class="relative flex-1 min-h-[250px] flex items-end">
+              <svg id="area-chart-svg" viewBox="0 0 640 230" class="w-full h-full overflow-visible" role="img" aria-label="Grafik volume lalu lintas">
+                <defs>
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.32"></stop>
+                    <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.0"></stop>
+                  </linearGradient>
+                </defs>
+                <g stroke="#1E293B" stroke-dasharray="4 4" stroke-width="1">
+                  <line x1="40" y1="25" x2="620" y2="25"></line>
+                  <line x1="40" y1="80" x2="620" y2="80"></line>
+                  <line x1="40" y1="135" x2="620" y2="135"></line>
+                  <line x1="40" y1="190" x2="620" y2="190"></line>
+                </g>
+                <g id="area-y-labels" fill="#94A3B8" font-family="JetBrains Mono" font-size="11"></g>
+                <path id="area-fill-path" d="" fill="url(#areaGrad)"></path>
+                <path id="area-line-path" d="" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <g id="area-points"></g>
+                <g id="area-x-labels" fill="#94A3B8" font-family="JetBrains Mono" font-size="10" text-anchor="middle"></g>
+              </svg>
+            </div>
+          </article>
+        </section>
+
+        <!-- Analytics Row: Donut (4) + Speed Trend (4) + Bar Breakdown (4) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-stretch">
+          <!-- Vehicle Distribution Donut -->
+          <article class="lg:col-span-4 bg-surface border border-border-subtle rounded-xl p-xl flex flex-col justify-between gap-lg">
+            <div>
+              <h2 class="font-headline text-headline-md text-text-primary">Vehicle Distribution</h2>
+              <p class="font-body text-body-sm text-text-secondary mt-xs">Proporsi kategori kendaraan terdeteksi</p>
+            </div>
+            <div class="flex items-center justify-center py-sm">
+              <div class="relative w-44 h-44">
+                <svg viewBox="0 0 180 180" class="w-full h-full -rotate-90" role="img" aria-label="Donut distribusi kendaraan">
+                  <circle cx="90" cy="90" r="68" fill="none" stroke="#1E293B" stroke-width="20"></circle>
+                  <circle id="donut-car" cx="90" cy="90" r="68" fill="none" stroke="#38BDF8" stroke-width="20" stroke-dasharray="0 427" stroke-dashoffset="0"></circle>
+                  <circle id="donut-moto" cx="90" cy="90" r="68" fill="none" stroke="#10B981" stroke-width="20" stroke-dasharray="0 427" stroke-dashoffset="0"></circle>
+                  <circle id="donut-truck" cx="90" cy="90" r="68" fill="none" stroke="#6366F1" stroke-width="20" stroke-dasharray="0 427" stroke-dashoffset="0"></circle>
+                  <circle id="donut-bus" cx="90" cy="90" r="68" fill="none" stroke="#F59E0B" stroke-width="20" stroke-dasharray="0 427" stroke-dashoffset="0"></circle>
                 </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="donutTotal" class="font-mono text-headline-lg text-text-primary tabular-nums">0</span>
+                  <span class="font-body text-label-sm text-text-secondary">Total Unit</span>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-sm">
+              <div class="flex items-center justify-between bg-surface-secondary px-md py-sm rounded-sm border border-border-subtle">
+                <span class="flex items-center gap-xs text-label-md text-text-secondary"><span class="w-2 h-2 rounded-full bg-primary"></span>Mobil</span>
+                <span id="legCarPct" class="font-mono text-mono-sm text-text-primary tabular-nums">0%</span>
+              </div>
+              <div class="flex items-center justify-between bg-surface-secondary px-md py-sm rounded-sm border border-border-subtle">
+                <span class="flex items-center gap-xs text-label-md text-text-secondary"><span class="w-2 h-2 rounded-full bg-success"></span>Motor</span>
+                <span id="legMotoPct" class="font-mono text-mono-sm text-text-primary tabular-nums">0%</span>
+              </div>
+              <div class="flex items-center justify-between bg-surface-secondary px-md py-sm rounded-sm border border-border-subtle">
+                <span class="flex items-center gap-xs text-label-md text-text-secondary"><span class="w-2 h-2 rounded-full bg-secondary"></span>Truk</span>
+                <span id="legTruckPct" class="font-mono text-mono-sm text-text-primary tabular-nums">0%</span>
+              </div>
+              <div class="flex items-center justify-between bg-surface-secondary px-md py-sm rounded-sm border border-border-subtle">
+                <span class="flex items-center gap-xs text-label-md text-text-secondary"><span class="w-2 h-2 rounded-full bg-warning"></span>Bus</span>
+                <span id="legBusPct" class="font-mono text-mono-sm text-text-primary tabular-nums">0%</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Average Speed Trend (Live SVG Line Chart) -->
+          <article class="lg:col-span-4 bg-surface border border-border-subtle rounded-xl p-xl flex flex-col justify-between gap-lg">
+            <div class="flex items-start justify-between gap-md">
+              <div>
+                <h2 class="font-headline text-headline-md text-text-primary">Average Speed Trend</h2>
+                <p class="font-body text-body-sm text-text-secondary mt-xs">Tren kecepatan rata-rata (km/j)</p>
+              </div>
+              <span id="speedTrendBadge" class="font-mono text-mono-sm text-text-primary bg-secondary/20 border border-secondary/40 px-sm py-xs rounded-sm tabular-nums">0.0 km/j</span>
+            </div>
+            <div class="flex-1 min-h-[200px] flex items-center">
+              <svg id="speed-chart-svg" viewBox="0 0 360 190" class="w-full h-full overflow-visible" role="img" aria-label="Grafik tren kecepatan">
+                <g stroke="#1E293B" stroke-dasharray="3 3" stroke-width="1">
+                  <line x1="32" y1="25" x2="345" y2="25"></line>
+                  <line x1="32" y1="70" x2="345" y2="70"></line>
+                  <line x1="32" y1="115" x2="345" y2="115"></line>
+                  <line x1="32" y1="160" x2="345" y2="160"></line>
+                </g>
+                <g fill="#94A3B8" font-family="JetBrains Mono" font-size="10">
+                  <text x="0" y="29">120</text>
+                  <text x="4" y="74">80</text>
+                  <text x="4" y="119">40</text>
+                  <text x="12" y="164">0</text>
+                </g>
+                <path id="speed-line-path" d="" fill="none" stroke="#6366F1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                <g id="speed-points"></g>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Vehicle Count by Category Bar Chart -->
+          <article class="lg:col-span-4 bg-surface border border-border-subtle rounded-xl p-xl flex flex-col justify-between gap-lg">
+            <div>
+              <h2 class="font-headline text-headline-md text-text-primary">Vehicle Count by Category</h2>
+              <p class="font-body text-body-sm text-text-secondary mt-xs">Perbandingan jumlah per jenis kendaraan</p>
+            </div>
+            <div class="flex flex-col gap-md my-auto">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-md">
+                  <span class="text-text-primary">Mobil</span>
+                  <span id="barCarVal" class="font-mono text-mono-sm text-primary tabular-nums">0</span>
+                </div>
+                <div class="h-3 rounded-full bg-surface-secondary overflow-hidden">
+                  <div id="barCarFill" class="h-full rounded-full bg-primary transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-md">
+                  <span class="text-text-primary">Motor</span>
+                  <span id="barMotoVal" class="font-mono text-mono-sm text-success tabular-nums">0</span>
+                </div>
+                <div class="h-3 rounded-full bg-surface-secondary overflow-hidden">
+                  <div id="barMotoFill" class="h-full rounded-full bg-success transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-md">
+                  <span class="text-text-primary">Truk</span>
+                  <span id="barTruckVal" class="font-mono text-mono-sm text-text-primary tabular-nums">0</span>
+                </div>
+                <div class="h-3 rounded-full bg-surface-secondary overflow-hidden">
+                  <div id="barTruckFill" class="h-full rounded-full bg-secondary transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between text-label-md">
+                  <span class="text-text-primary">Bus</span>
+                  <span id="barBusVal" class="font-mono text-mono-sm text-warning tabular-nums">0</span>
+                </div>
+                <div class="h-3 rounded-full bg-surface-secondary overflow-hidden">
+                  <div id="barBusFill" class="h-full rounded-full bg-warning transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- CCTV Network Section -->
+        <section class="flex flex-col gap-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+            <div>
+              <h2 class="font-headline text-headline-lg text-text-primary">CCTV Network</h2>
+              <p class="font-body text-body-sm text-text-secondary mt-xs">Daftar seluruh titik CCTV Bandar Lampung yang terkonfigurasi di cameras.json.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-md">
+              <div class="relative">
+                <span aria-hidden="true" class="absolute left-md top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                </span>
+                <input id="cam-search" type="search" oninput="renderCameraLists()" placeholder="Cari nama atau ID CCTV..." class="rounded-md bg-surface border border-border-subtle pl-9 pr-md py-sm font-body text-body-sm text-text-primary placeholder:text-text-secondary/60 focus:border-primary focus:ring-1 focus:ring-primary/40 outline-none" />
+              </div>
+              <div class="flex items-center gap-xs bg-surface p-xs rounded-md border border-border-subtle">
+                <button type="button" data-cam-filter="all" onclick="setCamFilter('all')" class="cam-filter-btn px-md py-xs rounded-sm font-body text-label-md bg-primary text-on-primary font-semibold">Semua</button>
+                <button type="button" data-cam-filter="homography" onclick="setCamFilter('homography')" class="cam-filter-btn px-md py-xs rounded-sm font-body text-label-md text-text-secondary hover:text-text-primary">Homography</button>
+                <button type="button" data-cam-filter="auto" onclick="setCamFilter('auto')" class="cam-filter-btn px-md py-xs rounded-sm font-body text-label-md text-text-secondary hover:text-text-primary">AI Auto</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="dashCameraGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-lg items-stretch"></div>
+        </section>
+      </main>
+
+      <!-- ====================================================================== -->
+      <!-- TAB 3: RIWAYAT KENDARAAN & ANALYTICS                                   -->
+      <!-- ====================================================================== -->
+      <main id="tab-riwayat" hidden class="tab-panel flex-1 p-lg lg:p-xl flex flex-col gap-xl max-w-[1600px] w-full mx-auto">
+
+        <section class="flex flex-wrap items-end justify-between gap-md">
+          <div>
+            <h1 class="font-headline text-display-lg text-text-primary">Riwayat Kendaraan</h1>
+            <p class="font-body text-body-md text-text-secondary mt-xs">Log deteksi, pelacakan ByteTrack, dan estimasi kecepatan kendaraan pada sesi berjalan.</p>
+          </div>
+          <div id="csv-toast" hidden class="inline-flex items-center gap-sm px-md py-sm rounded-md bg-success/15 text-success border border-success/30 font-body text-body-sm">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>Data tabel berhasil diekspor ke CSV.</span>
+          </div>
+        </section>
+
+        <!-- 4 Summary KPI Cards -->
+        <section aria-label="Ringkasan Riwayat" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg flex items-center gap-lg">
+            <div class="w-11 h-11 rounded-md bg-primary/15 text-primary flex items-center justify-center shrink-0"><i data-lucide="database" class="w-5 h-5"></i></div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Total Tercatat</p>
+              <p id="histTotalCount" class="font-mono text-mono-metric text-text-primary tabular-nums mt-xs">0</p>
+            </div>
+          </article>
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg flex items-center gap-lg">
+            <div class="w-11 h-11 rounded-md bg-secondary/15 text-secondary flex items-center justify-center shrink-0"><i data-lucide="gauge" class="w-5 h-5"></i></div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Rata-rata Kecepatan</p>
+              <p class="font-mono text-mono-metric text-text-primary tabular-nums mt-xs"><span id="histAvgSpeed">0.0</span> <span class="text-body-sm font-body text-text-secondary">km/j</span></p>
+            </div>
+          </article>
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg flex items-center gap-lg">
+            <div class="w-11 h-11 rounded-md bg-warning/15 text-warning flex items-center justify-center shrink-0"><i data-lucide="zap" class="w-5 h-5"></i></div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Kecepatan Tertinggi</p>
+              <p class="font-mono text-mono-metric text-text-primary tabular-nums mt-xs"><span id="histMaxSpeed">0.0</span> <span class="text-body-sm font-body text-text-secondary">km/j</span></p>
+            </div>
+          </article>
+          <article class="bg-surface border border-border-subtle rounded-lg p-lg flex items-center gap-lg">
+            <div class="w-11 h-11 rounded-md bg-success/15 text-success flex items-center justify-center shrink-0"><i data-lucide="car" class="w-5 h-5"></i></div>
+            <div>
+              <p class="font-body text-label-md text-text-secondary">Jenis Terbanyak</p>
+              <p id="histTopType" class="font-headline text-headline-md text-text-primary mt-xs">-</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Filter Toolbar -->
+        <section class="bg-surface border border-border-subtle rounded-xl p-lg flex flex-col gap-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md">
+            <div class="relative lg:col-span-2">
+              <span aria-hidden="true" class="absolute left-md top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"><i data-lucide="search" class="w-4 h-4"></i></span>
+              <input id="filter-search" type="search" oninput="histPage=1; renderHistoryTable()" placeholder="Cari Tracking ID (#...) atau kamera..." class="w-full rounded-md bg-surface-secondary border border-border-subtle pl-9 pr-md py-sm font-body text-body-sm text-text-primary placeholder:text-text-secondary/60 focus:border-primary focus:ring-1 focus:ring-primary/40 outline-none" />
+            </div>
+            <select id="filter-type" onchange="histPage=1; renderHistoryTable()" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-body text-body-sm text-text-primary focus:border-primary outline-none">
+              <option value="all">Semua Kendaraan</option>
+              <option value="car">Mobil</option>
+              <option value="motorcycle">Motor</option>
+              <option value="bus">Bus</option>
+              <option value="truck">Truk</option>
+            </select>
+            <select id="filter-direction" onchange="histPage=1; renderHistoryTable()" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-body text-body-sm text-text-primary focus:border-primary outline-none">
+              <option value="all">Semua Arah</option>
+              <option value="SIDE_1_TO_2">Arah 1 → 2</option>
+              <option value="SIDE_2_TO_1">Arah 2 → 1</option>
+            </select>
+            <select id="filter-speed" onchange="histPage=1; renderHistoryTable()" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-body text-body-sm text-text-primary focus:border-primary outline-none">
+              <option value="all">Semua Kecepatan</option>
+              <option value="low">&lt; 40 km/j</option>
+              <option value="mid">40 – 60 km/j</option>
+              <option value="high">&gt; 60 km/j</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-md pt-sm border-t border-border-subtle">
+            <span id="histCamName" class="font-mono text-mono-sm text-text-secondary">Kamera Aktif: -</span>
+            <div class="flex items-center gap-sm">
+              <button type="button" onclick="resetHistoryFilters()" class="inline-flex items-center gap-xs px-lg py-sm rounded-md bg-surface-elevated text-text-primary border border-border-subtle font-body text-label-md font-medium hover:bg-surface-secondary">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Reset Filter</span>
+              </button>
+              <button type="button" onclick="exportCsv()" class="inline-flex items-center gap-xs px-lg py-sm rounded-md bg-primary text-on-primary font-body text-label-md font-semibold hover:opacity-90">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Export CSV</span>
               </button>
             </div>
           </div>
+        </section>
 
-          <div class="bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-on-surface-variant">
-            <div class="flex items-center gap-4 flex-wrap">
-              <span>Mode: <strong id="modeLabel" class="text-on-surface">-</strong></span>
-              <span>Zona: <strong id="distLabel" class="text-on-surface">-</strong></span>
-            </div>
-            <span class="font-mono text-[11px]">YOLOv8n + ByteTrack · FastAPI · FFmpeg</span>
+        <!-- Data Table -->
+        <section class="bg-surface border border-border-subtle rounded-xl overflow-hidden flex flex-col">
+          <div class="overflow-x-auto max-h-[520px]">
+            <table class="w-full text-left border-collapse min-w-[760px]">
+              <thead class="bg-surface-secondary border-b border-border-subtle sticky top-0 z-10">
+                <tr>
+                  <th class="px-lg py-md">
+                    <button type="button" onclick="toggleHistSort('id')" class="inline-flex items-center gap-xs text-label-md text-text-secondary hover:text-text-primary font-medium">
+                      <span>Tracking ID</span><i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </th>
+                  <th class="px-lg py-md text-label-md text-text-secondary font-medium">Kategori</th>
+                  <th class="px-lg py-md text-label-md text-text-secondary font-medium">Kamera</th>
+                  <th class="px-lg py-md text-label-md text-text-secondary font-medium">Arah</th>
+                  <th class="px-lg py-md text-right">
+                    <button type="button" onclick="toggleHistSort('speed_kmh')" class="inline-flex items-center gap-xs text-label-md text-text-secondary hover:text-text-primary font-medium">
+                      <span>Kecepatan</span><i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </th>
+                  <th class="px-lg py-md text-right">
+                    <button type="button" onclick="toggleHistSort('time')" class="inline-flex items-center gap-xs text-label-md text-primary font-medium">
+                      <span>Waktu Deteksi</span><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="histBody" class="divide-y divide-border-subtle"></tbody>
+            </table>
           </div>
-        </div>
-
-        <!-- Right (4 cols): Stats + Recent Table -->
-        <div class="lg:col-span-4 flex flex-col gap-4">
-          <div class="grid grid-cols-2 gap-2.5">
-            <article class="col-span-2 bg-surface-container border border-outline-variant rounded-xl p-4 flex items-center justify-between">
-              <span class="text-[12px] font-medium text-on-surface-variant">Rata-rata Kecepatan</span>
-              <span class="text-[22px] font-bold text-primary font-mono tabular-nums"><span id="avgSpeed">0.0</span> <span class="text-[13px] font-semibold">km/jam</span></span>
-            </article>
-            <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
-              <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Mobil</span>
-              <span id="cntCar" class="text-[22px] font-bold text-on-surface tabular-nums">0</span>
-            </article>
-            <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
-              <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Motor</span>
-              <span id="cntMoto" class="text-[22px] font-bold text-on-surface tabular-nums">0</span>
-            </article>
-            <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
-              <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Bus</span>
-              <span id="cntBus" class="text-[22px] font-bold text-on-surface tabular-nums">0</span>
-            </article>
-            <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
-              <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Truk</span>
-              <span id="cntTruck" class="text-[22px] font-bold text-on-surface tabular-nums">0</span>
-            </article>
-          </div>
-
-          <article class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col">
-            <header class="px-4 py-2.5 border-b border-outline-variant flex items-center justify-between">
-              <h2 class="text-[14px] font-semibold text-on-surface">Kendaraan Melintas Terbaru</h2>
-              <span class="text-[11px] font-semibold text-success">LIVE</span>
-            </header>
-            <div class="max-h-72 overflow-y-auto">
-              <table class="w-full text-left border-collapse">
-                <thead class="sticky top-0 bg-surface-container-low border-b border-outline-variant">
-                  <tr>
-                    <th class="px-3 py-2 text-[11px] font-semibold text-on-surface-variant">ID</th>
-                    <th class="px-3 py-2 text-[11px] font-semibold text-on-surface-variant">Jenis</th>
-                    <th class="px-3 py-2 text-[11px] font-semibold text-on-surface-variant">Kecepatan</th>
-                    <th class="px-3 py-2 text-[11px] font-semibold text-on-surface-variant">Waktu</th>
-                  </tr>
-                </thead>
-                <tbody id="eventsBody" class="divide-y divide-outline-variant text-[12px]"></tbody>
-              </table>
+          <footer class="px-lg py-md bg-surface-secondary border-t border-border-subtle flex flex-wrap items-center justify-between gap-md">
+            <p id="pagination-info" class="font-body text-body-sm text-text-secondary">0 data ditemukan</p>
+            <div class="flex items-center gap-xs">
+              <button id="prev-page-btn" type="button" onclick="changeHistPage(-1)" class="px-md py-xs rounded-md bg-surface border border-border-subtle text-text-secondary hover:text-text-primary font-body text-label-md disabled:opacity-40">Sebelumnya</button>
+              <span id="page-indicator" class="px-md py-xs font-mono text-mono-sm text-text-primary tabular-nums">1 / 1</span>
+              <button id="next-page-btn" type="button" onclick="changeHistPage(1)" class="px-md py-xs rounded-md bg-surface border border-border-subtle text-text-secondary hover:text-text-primary font-body text-label-md disabled:opacity-40">Berikutnya</button>
             </div>
-          </article>
-        </div>
-      </section>
-    </div>
+          </footer>
+        </section>
+      </main>
 
-    <!-- ==================== TAB: DASHBOARD ==================== -->
-    <div id="tab-dashboard" class="tab-panel hidden flex flex-col gap-6">
-      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
-          <span class="text-[12px] font-medium text-on-surface-variant">Rata-rata Kecepatan</span>
-          <span class="text-[26px] font-bold text-primary font-mono tabular-nums"><span id="dashAvgSpeed">0.0</span> <span class="text-[13px]">km/j</span></span>
-        </article>
-        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
-          <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Mobil</span>
-          <span id="dashCar" class="text-[26px] font-bold text-on-surface tabular-nums">0</span>
-        </article>
-        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
-          <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Motor</span>
-          <span id="dashMoto" class="text-[26px] font-bold text-on-surface tabular-nums">0</span>
-        </article>
-        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
-          <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Bus</span>
-          <span id="dashBus" class="text-[26px] font-bold text-on-surface tabular-nums">0</span>
-        </article>
-        <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-1">
-          <span class="text-[12px] font-medium text-on-surface-variant">Jumlah Truk</span>
-          <span id="dashTruck" class="text-[26px] font-bold text-on-surface tabular-nums">0</span>
-        </article>
-      </section>
+      <!-- ====================================================================== -->
+      <!-- TAB 4: PENGATURAN CCTV (MASTER-DETAIL)                                 -->
+      <!-- ====================================================================== -->
+      <main id="tab-pengaturan" hidden class="tab-panel flex-1 p-lg lg:p-xl flex flex-col gap-xl max-w-[1600px] w-full mx-auto">
 
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <article class="lg:col-span-7 bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-[18px] font-semibold text-on-surface">Kamera Aktif Saat Ini</h2>
-              <p id="dashActiveName" class="text-[13px] text-on-surface-variant mt-0.5">-</p>
-            </div>
-            <button type="button" onclick="switchTab('monitoring')" class="px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-90">Buka Monitoring Penuh</button>
-          </div>
-          <div class="grid grid-cols-2 gap-3 text-[13px]">
-            <div class="bg-surface-container-low border border-outline-variant rounded-lg p-3">
-              <div class="text-on-surface-variant text-[12px]">Mode Kalibrasi</div>
-              <div id="dashMode" class="font-semibold text-on-surface mt-1">-</div>
-            </div>
-            <div class="bg-surface-container-low border border-outline-variant rounded-lg p-3">
-              <div class="text-on-surface-variant text-[12px]">Sampel Kecepatan</div>
-              <div id="dashSamples" class="font-semibold text-on-surface mt-1 font-mono">0 kendaraan</div>
-            </div>
-          </div>
-        </article>
-
-        <article class="lg:col-span-5 bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
-          <h2 class="text-[18px] font-semibold text-on-surface">Daftar CCTV Terhubung</h2>
-          <div id="dashCameraList" class="flex flex-col gap-2 max-h-80 overflow-y-auto"></div>
-        </article>
-      </section>
-    </div>
-
-    <!-- ==================== TAB: RIWAYAT ==================== -->
-    <div id="tab-riwayat" class="tab-panel hidden flex flex-col gap-6">
-      <section class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3 flex-wrap">
-          <label for="histFilterType" class="text-[12px] font-medium text-on-surface-variant">Filter Jenis:</label>
-          <select id="histFilterType" onchange="renderHistoryTable()" class="bg-surface-container-low border border-outline rounded-lg px-3 py-1.5 text-[13px] text-on-surface">
-            <option value="all">Semua Kendaraan</option>
-            <option value="car">Mobil (Car)</option>
-            <option value="motorcycle">Motor (Motorcycle)</option>
-            <option value="bus">Bus</option>
-            <option value="truck">Truk (Truck)</option>
-          </select>
-        </div>
-        <button type="button" onclick="exportCsv()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold hover:opacity-90">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span>Export CSV</span>
-        </button>
-      </section>
-
-      <section class="bg-surface-container border border-outline-variant rounded-xl overflow-hidden">
-        <header class="px-4 py-3 border-b border-outline-variant flex items-center justify-between">
-          <h2 class="text-[16px] font-semibold text-on-surface">Tabel Riwayat Kendaraan</h2>
-          <span id="histCamName" class="text-[12px] text-on-surface-variant">-</span>
-        </header>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-surface-container-low border-b border-outline-variant">
-              <tr>
-                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Tracking ID</th>
-                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Jenis Kendaraan</th>
-                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Arah</th>
-                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Kecepatan</th>
-                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Waktu</th>
-              </tr>
-            </thead>
-            <tbody id="histBody" class="divide-y divide-outline-variant text-[13px]"></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== TAB: PENGATURAN ==================== -->
-    <div id="tab-pengaturan" class="tab-panel hidden flex flex-col gap-6">
-      <section class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-4">
-        <div class="flex items-center justify-between flex-wrap gap-3">
+        <section class="flex flex-wrap items-end justify-between gap-lg">
           <div>
-            <h2 class="text-[18px] font-semibold text-on-surface">Daftar Sumber CCTV</h2>
-            <p class="text-[13px] text-on-surface-variant">Kelola stream CCTV dan mode kalibrasi yang tersimpan di cameras.json.</p>
+            <h1 class="font-headline text-display-lg text-text-primary">Pengaturan CCTV</h1>
+            <p class="font-body text-body-md text-text-secondary mt-xs">Kelola sumber stream HLS/RTSP/MP4, dimensi zona kalibrasi, serta node kamera di cameras.json.</p>
           </div>
-          <button type="button" onclick="openAddCamera()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Tambah CCTV</span>
-          </button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead class="bg-surface-container-low border-b border-outline-variant">
-              <tr>
-                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Nama CCTV</th>
-                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Sumber Stream</th>
-                <th class="px-4 py-2.5 text-[12px] font-semibold text-on-surface-variant">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="settingsCamBody" class="divide-y divide-outline-variant text-[13px]"></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-  </main>
+          <div class="flex items-center gap-md">
+            <div id="save-toast" hidden class="inline-flex items-center gap-sm px-md py-sm rounded-md bg-success/15 text-success border border-success/30 font-body text-body-sm">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span id="save-toast-text">Konfigurasi disimpan.</span>
+            </div>
+            <button type="button" onclick="openAddCamera()" class="inline-flex items-center gap-sm px-lg py-sm rounded-md bg-primary text-on-primary font-body text-label-md font-semibold hover:opacity-90">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Tambah Kamera</span>
+            </button>
+          </div>
+        </section>
 
-  <!-- Modal Kalibrasi 4-Titik Homography -->
-  <div id="calModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-    <div class="bg-surface-container border border-outline-variant rounded-xl p-5 max-w-[920px] w-full max-h-[92vh] overflow-y-auto flex flex-col gap-3">
-      <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-semibold text-on-surface">Kalibrasi 4-Titik Homography</h2>
-        <button type="button" onclick="closeCalibrate()" class="px-3 py-1 rounded-lg bg-surface-container-high border border-outline text-[12px] font-semibold text-on-surface-variant hover:text-on-surface">Tutup</button>
-      </div>
-      <p id="calStepText" class="text-[13px] text-on-surface-variant">Klik 4 sudut kotak jalan berurutan: Kiri Atas → Kanan Atas → Kanan Bawah → Kiri Bawah.</p>
-      <canvas id="calCanvas" class="w-full h-auto rounded-lg border border-outline-variant cursor-crosshair bg-surface-container-low"></canvas>
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <div class="flex flex-wrap items-center gap-3 text-[13px]">
-          <label class="flex items-center gap-2 text-on-surface-variant">Lebar (m):
-            <input type="number" id="calWidth" step="0.5" min="1" value="7" class="w-20 bg-surface-container-low border border-outline rounded-lg px-2.5 py-1 text-on-surface font-mono" />
-          </label>
-          <label class="flex items-center gap-2 text-on-surface-variant">Panjang (m):
-            <input type="number" id="calLength" step="0.5" min="1" value="10" class="w-20 bg-surface-container-low border border-outline rounded-lg px-2.5 py-1 text-on-surface font-mono" />
-          </label>
-          <button type="button" onclick="resetCalPoints()" class="px-3 py-1.5 rounded-lg bg-surface-container-high border border-outline text-[12px] font-semibold text-on-surface">Reset Titik</button>
+        <!-- Master-Detail 12-Col Bento -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+          <!-- Left 4 Cols: Camera Nodes -->
+          <section class="lg:col-span-4 bg-surface border border-border-subtle rounded-xl p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 id="nodeListHeading" class="font-headline text-title-sm text-text-primary">Node Kamera (0)</h2>
+              <span class="font-mono text-mono-sm text-primary">cameras.json</span>
+            </div>
+            <div class="relative">
+              <span aria-hidden="true" class="absolute left-md top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none"><i data-lucide="search" class="w-4 h-4"></i></span>
+              <input id="node-search" type="search" oninput="renderSettingsNodes()" placeholder="Cari kamera atau ID..." class="w-full rounded-md bg-surface-secondary border border-border-subtle pl-9 pr-md py-sm font-body text-body-sm text-text-primary placeholder:text-text-secondary/60 focus:border-primary outline-none" />
+            </div>
+            <div id="settingsNodeList" class="flex flex-col gap-sm max-h-[540px] overflow-y-auto pr-xs"></div>
+          </section>
+
+          <!-- Right 8 Cols: Selected Camera Editor -->
+          <section class="lg:col-span-8 flex flex-col gap-lg">
+            <article class="bg-surface border border-border-subtle rounded-xl p-xl flex flex-col gap-lg">
+              <div class="flex flex-wrap items-center justify-between gap-md border-b border-border-subtle pb-md">
+                <div class="flex items-center gap-md">
+                  <div class="w-9 h-9 rounded-md bg-primary/15 text-primary flex items-center justify-center"><i data-lucide="cctv" class="w-5 h-5"></i></div>
+                  <div>
+                    <h2 class="font-headline text-headline-md text-text-primary">Identitas &amp; Sumber Stream</h2>
+                    <p id="cfg-subtitle" class="font-mono text-mono-sm text-text-secondary">Pilih kamera di sebelah kiri</p>
+                  </div>
+                </div>
+                <button type="button" onclick="openSelectedInMonitoring()" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-primary/15 text-primary border border-primary/30 font-body text-label-md font-medium hover:bg-primary/25">
+                  <i data-lucide="video" class="w-4 h-4"></i>
+                  <span>Buka Live</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+                <label class="flex flex-col gap-xs">
+                  <span class="font-body text-label-md text-text-secondary">Nama Kamera</span>
+                  <input id="cfg-name" type="text" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-body text-body-sm text-text-primary focus:border-primary outline-none" />
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span class="font-body text-label-md text-text-secondary">Camera ID</span>
+                  <input id="cfg-id" type="text" readonly class="rounded-md bg-surface-secondary/60 border border-border-subtle px-md py-sm font-mono text-mono-sm text-text-secondary outline-none" />
+                </label>
+                <label class="flex flex-col gap-xs sm:col-span-2">
+                  <span class="font-body text-label-md text-text-secondary">Sumber Stream (URL .m3u8 / RTSP / File .mp4)</span>
+                  <input id="cfg-source" type="text" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-mono text-mono-sm text-text-primary focus:border-primary outline-none" />
+                </label>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-border-subtle rounded-xl p-xl flex flex-col gap-lg">
+              <div class="flex items-center gap-md border-b border-border-subtle pb-md">
+                <div class="w-9 h-9 rounded-md bg-secondary/15 text-secondary flex items-center justify-center"><i data-lucide="cpu" class="w-5 h-5"></i></div>
+                <div>
+                  <h2 class="font-headline text-headline-md text-text-primary">Kalibrasi Zona &amp; AI Auto-Kalibrasi</h2>
+                  <p class="font-body text-body-sm text-text-secondary">Atur mode kalibrasi, ukuran zona meter aktual, atau reset pembelajaran AI.</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-lg">
+                <label class="flex flex-col gap-xs">
+                  <span class="font-body text-label-md text-text-secondary">Mode Kalibrasi</span>
+                  <select id="cfg-mode" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-body text-body-sm text-text-primary focus:border-primary outline-none">
+                    <option value="homography">4-Point Homography</option>
+                    <option value="auto">AI Auto-Kalibrasi (Otomatis)</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span class="font-body text-label-md text-text-secondary">Lebar Zona (meter)</span>
+                  <input id="cfg-width" type="number" step="0.5" min="1" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-mono text-mono-md text-text-primary focus:border-primary outline-none" />
+                </label>
+                <label class="flex flex-col gap-xs">
+                  <span class="font-body text-label-md text-text-secondary">Panjang Zona (meter)</span>
+                  <input id="cfg-length" type="number" step="0.5" min="1" class="rounded-md bg-surface-secondary border border-border-subtle px-md py-sm font-mono text-mono-md text-text-primary focus:border-primary outline-none" />
+                </label>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-sm pt-sm border-t border-border-subtle">
+                <button type="button" onclick="openSelectedCalibrate()" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-surface-elevated text-text-primary border border-border-subtle hover:border-secondary/60 font-body text-label-md font-medium">
+                  <i data-lucide="crosshair" class="w-4 h-4 text-secondary"></i>
+                  <span>Buka Canvas Kalibrasi 4-Titik</span>
+                </button>
+                <button type="button" onclick="resetSelectedAiCal()" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-warning/15 text-warning border border-warning/30 hover:bg-warning/25 font-body text-label-md font-medium">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  <span>Reset Pembelajaran AI</span>
+                </button>
+              </div>
+
+              <footer class="flex flex-wrap items-center justify-between gap-md pt-md border-t border-border-subtle">
+                <button type="button" onclick="deleteSelectedCamera()" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-danger/15 text-text-primary border border-danger/40 hover:bg-danger/25 font-body text-label-md font-medium">
+                  <i data-lucide="trash-2" class="w-4 h-4 text-danger"></i>
+                  <span>Hapus Kamera</span>
+                </button>
+                <div class="flex items-center gap-sm">
+                  <button type="button" onclick="loadSettingsEditor(selectedSettingsCam)" class="px-lg py-sm rounded-md bg-surface-elevated text-text-primary border border-border-subtle font-body text-label-md font-medium hover:bg-surface-secondary">Reset</button>
+                  <button type="button" onclick="saveSelectedCameraConfig()" class="px-lg py-sm rounded-md bg-primary text-on-primary font-body text-label-md font-semibold hover:opacity-90">Simpan Konfigurasi</button>
+                </div>
+              </footer>
+            </article>
+          </section>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="useAutoScale()" class="px-3.5 py-1.5 rounded-lg bg-surface-container-high border border-outline text-[13px] font-semibold text-on-surface hover:border-primary">Pakai Auto-Scale</button>
-          <button type="button" onclick="saveCalibration()" class="px-4 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold">Simpan Kalibrasi</button>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KALIBRASI 4-TITIK CANVAS ==================== -->
+  <div id="calModal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-lg">
+    <div class="bg-surface border border-border-subtle rounded-2xl p-xl max-w-[960px] w-full max-h-[92vh] overflow-y-auto flex flex-col gap-md shadow-2xl">
+      <div class="flex items-center justify-between gap-md border-b border-border-subtle pb-md">
+        <div class="flex items-center gap-md">
+          <div class="w-9 h-9 rounded-md bg-secondary/15 text-secondary flex items-center justify-center"><i data-lucide="crosshair" class="w-5 h-5"></i></div>
+          <div>
+            <h2 class="font-headline text-headline-md text-text-primary">Kalibrasi 4-Titik Homography</h2>
+            <p id="calStepText" class="font-body text-body-sm text-text-secondary">Klik 4 sudut kotak jalan (TL → TR → BR → BL), geser titik dengan mouse, atau klik AI Auto-Kalibrasi.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeCalibrate()" class="px-md py-xs rounded-md bg-surface-elevated border border-border-subtle text-label-md font-medium text-text-secondary hover:text-text-primary">Tutup</button>
+      </div>
+
+      <canvas id="calCanvas" class="w-full h-auto rounded-xl border border-border-subtle cursor-crosshair bg-surface-secondary"></canvas>
+
+      <div class="flex flex-wrap items-center justify-between gap-md pt-xs">
+        <div class="flex flex-wrap items-center gap-md text-body-sm">
+          <label class="flex items-center gap-sm text-text-secondary">Lebar (m):
+            <input type="number" id="calWidth" step="0.5" min="1" value="7.0" class="w-20 bg-surface-secondary border border-border-subtle rounded-md px-sm py-xs text-text-primary font-mono" />
+          </label>
+          <label class="flex items-center gap-sm text-text-secondary">Panjang (m):
+            <input type="number" id="calLength" step="0.5" min="1" value="10.0" class="w-20 bg-surface-secondary border border-border-subtle rounded-md px-sm py-xs text-text-primary font-mono" />
+          </label>
+          <button type="button" onclick="resetCalPoints()" class="px-md py-sm rounded-md bg-surface-elevated border border-border-subtle text-label-md font-medium text-text-primary">Reset Titik</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-sm">
+          <button type="button" id="aiCalBtn" onclick="runAiAutoCalibrate()" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-success/15 border border-success/40 text-success text-label-md font-semibold hover:bg-success/25">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>AI Auto-Kalibrasi</span>
+          </button>
+          <button type="button" onclick="useAutoScale()" class="px-md py-sm rounded-md bg-surface-elevated border border-border-subtle text-label-md font-medium text-text-primary hover:border-primary/50">Mode AI Otomatis</button>
+          <button type="button" onclick="saveCalibration()" class="px-lg py-sm rounded-md bg-primary text-on-primary text-label-md font-semibold hover:opacity-90">Simpan Kalibrasi</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal Tambah CCTV -->
-  <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-    <div class="bg-surface-container border border-outline-variant rounded-xl p-5 max-w-[480px] w-full flex flex-col gap-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-[18px] font-semibold text-on-surface">Tambah Sumber CCTV</h2>
-        <button type="button" onclick="closeAddCamera()" class="px-3 py-1 rounded-lg bg-surface-container-high border border-outline text-[12px] font-semibold text-on-surface-variant hover:text-on-surface">Tutup</button>
+  <!-- ==================== MODAL: TAMBAH CCTV ==================== -->
+  <div id="addModal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-lg">
+    <div class="bg-surface border border-border-subtle rounded-2xl p-xl max-w-[480px] w-full flex flex-col gap-lg shadow-2xl">
+      <div class="flex items-center justify-between border-b border-border-subtle pb-md">
+        <div class="flex items-center gap-md">
+          <div class="w-9 h-9 rounded-md bg-primary/15 text-primary flex items-center justify-center"><i data-lucide="plus" class="w-5 h-5"></i></div>
+          <h2 class="font-headline text-headline-md text-text-primary">Tambah Sumber CCTV</h2>
+        </div>
+        <button type="button" onclick="closeAddCamera()" class="px-md py-xs rounded-md bg-surface-elevated border border-border-subtle text-label-md text-text-secondary hover:text-text-primary">Tutup</button>
       </div>
-      <div class="flex flex-col gap-3">
-        <input id="newCamId" placeholder="ID Kamera (contoh: bundaran_tugu)" class="bg-surface-container-low border border-outline rounded-lg px-3 py-2 text-[13px] text-on-surface" />
-        <input id="newCamName" placeholder="Nama CCTV (contoh: CCTV Bundaran Tugu)" class="bg-surface-container-low border border-outline rounded-lg px-3 py-2 text-[13px] text-on-surface" />
-        <input id="newCamSource" placeholder="URL .m3u8 / RTSP / nama file .mp4" class="bg-surface-container-low border border-outline rounded-lg px-3 py-2 text-[13px] text-on-surface" />
-        <button type="button" onclick="submitNewCamera()" class="px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold">Simpan CCTV</button>
+      <div class="flex flex-col gap-md">
+        <label class="flex flex-col gap-xs">
+          <span class="text-label-md text-text-secondary">ID Kamera</span>
+          <input id="newCamId" placeholder="contoh: bundaran_tugu" class="bg-surface-secondary border border-border-subtle rounded-md px-md py-sm font-mono text-mono-sm text-text-primary focus:border-primary outline-none" />
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="text-label-md text-text-secondary">Nama CCTV</span>
+          <input id="newCamName" placeholder="contoh: CCTV Bundaran Tugu" class="bg-surface-secondary border border-border-subtle rounded-md px-md py-sm text-body-sm text-text-primary focus:border-primary outline-none" />
+        </label>
+        <label class="flex flex-col gap-xs">
+          <span class="text-label-md text-text-secondary">Sumber Stream (URL .m3u8 / RTSP / .mp4)</span>
+          <input id="newCamSource" placeholder="https://.../main_stream.m3u8 atau cctv.mp4" class="bg-surface-secondary border border-border-subtle rounded-md px-md py-sm font-mono text-mono-sm text-text-primary focus:border-primary outline-none" />
+        </label>
+        <button type="button" onclick="submitNewCamera()" class="mt-sm px-lg py-sm rounded-md bg-primary text-on-primary text-label-md font-semibold hover:opacity-90">Simpan Kamera</button>
       </div>
     </div>
   </div>
 
   <script>
+    // ==================== STATE ====================
+    let activeTab = 'monitoring';
     let camerasList = [];
     let currentCam = null;
+    let selectedSettingsCam = null;
+    let camNetworkFilter = 'all';
     let showOverlay = true;
+    let feedPaused = false;
     let latestStats = null;
+
+    // Session telemetry history for live charts & history table
+    let sessionEvents = [];
+    let seenEventKeys = new Set();
+    let volumeHistory = [];  // { label, total }
+    let speedHistory = [];   // { label, speed }
+    let lastChartPushTs = 0;
+    let lastDashSnapTs = 0;
+
+    // History table pagination & sort
+    let histSortKey = 'time';
+    let histSortAsc = false;
+    let histPage = 1;
+    const histPageSize = 8;
+
+    // Calibration Canvas state
     let calPoints = [];
     let snapshotImg = new Image();
+    let draggingIdx = -1;
 
+    const TAB_LABELS = {
+      dashboard: 'Dashboard',
+      monitoring: 'Live Monitoring',
+      riwayat: 'Riwayat Kendaraan',
+      pengaturan: 'Pengaturan CCTV',
+    };
+
+    const TYPE_META = {
+      car:        { label: 'Mobil', icon: 'car',   color: 'text-primary',   bg: 'bg-primary/15' },
+      motorcycle: { label: 'Motor', icon: 'bike',  color: 'text-success',   bg: 'bg-success/15' },
+      bus:        { label: 'Bus',   icon: 'bus',   color: 'text-warning',   bg: 'bg-warning/15' },
+      truck:      { label: 'Truk',  icon: 'truck', color: 'text-secondary', bg: 'bg-secondary/15' },
+    };
+
+    // ==================== NAVIGATION & SHELL ====================
     function toggleMobileNav() {
-      document.getElementById('mobile-nav').classList.toggle('hidden');
+      const m = document.getElementById('mobile-nav');
+      m.hidden = !m.hidden;
     }
 
     function switchTab(tabName) {
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((el) => { el.hidden = (el.id !== `tab-${tabName}`); });
+      document.getElementById('breadcrumb-current').textContent = TAB_LABELS[tabName] || tabName;
 
-      document.querySelectorAll('.nav-btn, .nav-btn-m').forEach(btn => {
+      document.querySelectorAll('.nav-item').forEach((btn) => {
         const active = btn.dataset.tab === tabName;
-        btn.classList.toggle('bg-primary', active);
-        btn.classList.toggle('text-on-primary', active);
-        btn.classList.toggle('text-on-surface-variant', !active);
+        btn.className = active
+          ? 'nav-item relative flex items-center gap-md px-md py-sm rounded-md bg-primary/15 text-primary border border-primary/25 font-medium transition-colors duration-state-change'
+          : 'nav-item relative flex items-center gap-md px-md py-sm rounded-md text-text-secondary hover:text-text-primary hover:bg-surface border border-transparent transition-colors duration-state-change';
       });
+      document.querySelectorAll('.nav-item-m').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-item-m text-left px-md py-sm rounded-md text-body-sm bg-primary/15 text-primary font-medium'
+          : 'nav-item-m text-left px-md py-sm rounded-md text-body-sm text-text-secondary';
+      });
+
+      if (tabName === 'dashboard') {
+        refreshDashboardSnapshot(true);
+        renderDashboardCharts();
+      } else if (tabName === 'riwayat') {
+        renderHistoryTable();
+      } else if (tabName === 'pengaturan') {
+        renderSettingsNodes();
+        if (!selectedSettingsCam && currentCam) loadSettingsEditor(currentCam);
+      }
     }
 
+    function toggleDocFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function toggleVideoFullscreen() {
+      const wrap = document.getElementById('videoWrap');
+      if (!document.fullscreenElement) wrap.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function updateClocks() {
+      const now = new Date();
+      const t = now.toLocaleTimeString('id-ID', { hour12: false });
+      const d = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('live-clock').textContent = `${d} • ${t} WIB`;
+      document.getElementById('videoClock').textContent = t;
+    }
+
+    // ==================== CAMERAS & STREAM ====================
     async function loadCameras(selectId = null) {
-      const res = await fetch('/api/cameras');
-      camerasList = await res.json();
-      const sel = document.getElementById('cameraSelect');
-      sel.innerHTML = camerasList.map(c => `<option value="${c.cam_id}">${c.name}</option>`).join('');
-      if (selectId) sel.value = selectId;
-      renderCameraLists();
-      if (sel.value) switchCamera(sel.value);
-    }
+      try {
+        const res = await fetch('/api/cameras');
+        camerasList = await res.json();
+        document.getElementById('topCamCount').textContent = `${camerasList.length} CCTV`;
 
-    function renderCameraLists() {
-      const dashList = document.getElementById('dashCameraList');
-      dashList.innerHTML = camerasList.map(c => `
-        <button type="button" onclick="switchCamera('${c.cam_id}'); switchTab('monitoring');" class="w-full text-left p-3 rounded-lg bg-surface-container-low border ${c.cam_id === currentCam ? 'border-primary' : 'border-outline-variant'} hover:border-primary flex items-center justify-between transition-colors">
-          <div class="min-w-0 pr-2">
-            <div class="text-[13px] font-semibold text-on-surface truncate">${c.name}</div>
-            <div class="font-mono text-[11px] text-on-surface-variant truncate">${c.cam_id}</div>
-          </div>
-          <span class="text-[11px] font-semibold ${c.cam_id === currentCam ? 'text-success' : 'text-on-surface-variant'}">${c.cam_id === currentCam ? 'AKTIF' : 'PILIH'}</span>
-        </button>
-      `).join('');
+        const sel = document.getElementById('cameraSelectTop');
+        sel.innerHTML = camerasList.map((c) => `<option value="${c.cam_id}">${c.name}</option>`).join('');
+        if (selectId && camerasList.some((c) => c.cam_id === selectId)) {
+          sel.value = selectId;
+        } else if (currentCam && camerasList.some((c) => c.cam_id === currentCam)) {
+          sel.value = currentCam;
+        }
 
-      const settingsBody = document.getElementById('settingsCamBody');
-      settingsBody.innerHTML = camerasList.map(c => `
-        <tr class="hover:bg-surface-container-high">
-          <td class="px-4 py-2.5 font-semibold text-on-surface">${c.name}</td>
-          <td class="px-4 py-2.5 font-mono text-[11px] text-on-surface-variant max-w-md truncate">${c.source}</td>
-          <td class="px-4 py-2.5">
-            <button type="button" onclick="switchCamera('${c.cam_id}'); switchTab('monitoring');" class="px-2.5 py-1 rounded bg-surface-container-high border border-outline text-[11px] font-semibold text-on-surface hover:border-primary">Buka</button>
-          </td>
-        </tr>
-      `).join('');
+        renderCameraLists();
+        renderSettingsNodes();
+        if (sel.value && sel.value !== currentCam) {
+          switchCamera(sel.value);
+        } else if (!selectedSettingsCam && sel.value) {
+          loadSettingsEditor(sel.value);
+        }
+      } catch (_) {}
     }
 
     function switchCamera(camId) {
       currentCam = camId;
-      document.getElementById('cameraSelect').value = camId;
-      const camObj = camerasList.find(c => c.cam_id === camId);
+      const sel = document.getElementById('cameraSelectTop');
+      if (sel.value !== camId) sel.value = camId;
+
+      const camObj = camerasList.find((c) => c.cam_id === camId);
       const camName = camObj ? camObj.name : camId;
       document.getElementById('activeCamTitle').textContent = camName;
       document.getElementById('dashActiveName').textContent = camName;
-      document.getElementById('histCamName').textContent = camName;
+      document.getElementById('dashActiveId').textContent = camId;
+      document.getElementById('histCamName').textContent = `Kamera Aktif: ${camName}`;
 
+      // Reset per-camera chart series
+      volumeHistory = [];
+      speedHistory = [];
+      lastChartPushTs = 0;
+
+      // Refresh MJPEG feed
       const img = document.getElementById('videoFeed');
       img.removeAttribute('src');
       setTimeout(() => {
         img.src = `/api/cameras/${camId}/video_feed?t=${Date.now()}`;
-      }, 50);
+      }, 60);
 
       renderCameraLists();
+      loadSettingsEditor(camId);
+      refreshDashboardSnapshot(true);
       fetchStats();
     }
 
-    document.getElementById('cameraSelect').addEventListener('change', (e) => {
-      switchCamera(e.target.value);
-    });
+    function setCamFilter(mode) {
+      camNetworkFilter = mode;
+      document.querySelectorAll('.cam-filter-btn').forEach((b) => {
+        const active = b.dataset.camFilter === mode;
+        b.className = active
+          ? 'cam-filter-btn px-md py-xs rounded-sm font-body text-label-md bg-primary text-on-primary font-semibold'
+          : 'cam-filter-btn px-md py-xs rounded-sm font-body text-label-md text-text-secondary hover:text-text-primary';
+      });
+      renderCameraLists();
+    }
 
+    function renderCameraLists() {
+      const grid = document.getElementById('dashCameraGrid');
+      const q = (document.getElementById('cam-search')?.value || '').trim().toLowerCase();
+      const filtered = camerasList.filter((c) => {
+        if (camNetworkFilter !== 'all' && c.calibration_mode !== camNetworkFilter) return false;
+        if (q && !c.name.toLowerCase().includes(q) && !c.cam_id.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      grid.innerHTML = filtered.map((c) => {
+        const isActive = c.cam_id === currentCam;
+        const isHom = c.calibration_mode === 'homography';
+        return `
+          <article class="bg-surface border ${isActive ? 'border-primary/60' : 'border-border-subtle'} rounded-xl p-lg flex flex-col justify-between gap-md hover:bg-surface-elevated transition-colors duration-state-change">
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-xs">
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full ${isHom ? 'bg-primary/15 text-primary' : 'bg-success/15 text-success'} font-mono text-label-sm">
+                  ${isHom ? 'Homography' : 'AI Auto'}
+                </span>
+                ${isActive
+                  ? '<span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success/15 text-success font-mono text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-success animate-pulse"></span>Aktif</span>'
+                  : '<span class="font-mono text-label-sm text-text-secondary">Siaga</span>'}
+              </div>
+              <h3 class="font-headline text-title-sm text-text-primary leading-snug">${c.name}</h3>
+              <p class="font-mono text-mono-sm text-text-secondary truncate">${c.cam_id} • ${c.zone_width_meters}×${c.zone_length_meters}m</p>
+            </div>
+            <div class="pt-sm border-t border-border-subtle flex items-center justify-between gap-sm">
+              <button type="button" onclick="loadSettingsEditor('${c.cam_id}'); switchTab('pengaturan');" class="text-label-md text-text-secondary hover:text-text-primary">Edit</button>
+              <button type="button" onclick="switchCamera('${c.cam_id}'); switchTab('monitoring');" class="inline-flex items-center gap-xs px-md py-xs rounded-md ${isActive ? 'bg-primary text-on-primary font-semibold' : 'bg-surface-elevated text-text-primary border border-border-subtle hover:border-primary/40'} text-label-md">
+                <span>Monitor</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('') || '<p class="text-body-sm text-text-secondary col-span-full text-center py-lg">Tidak ada kamera yang cocok.</p>';
+      lucide.createIcons();
+    }
+
+    function refreshDashboardSnapshot(force = false) {
+      if (!currentCam) return;
+      const now = Date.now();
+      if (!force && now - lastDashSnapTs < 4000) return;
+      lastDashSnapTs = now;
+      const img = document.getElementById('dashPreviewImg');
+      if (img) img.src = `/api/cameras/${currentCam}/snapshot?t=${now}`;
+    }
+
+    // ==================== STATS POLLING & UI SYNC ====================
     async function fetchStats() {
       if (!currentCam) return;
       try {
         const res = await fetch(`/api/cameras/${currentCam}/stats`);
+        if (!res.ok) return;
         const data = await res.json();
         latestStats = data;
 
+        // Status indicators & stream overlays
         const statusRaw = (data.status || 'idle').toLowerCase();
-        const statusText = statusRaw.toUpperCase();
+        const fpsVal = (data.fps ?? 0).toFixed(1);
+        document.getElementById('camStatus').textContent = statusRaw === 'running' ? 'System Running' : statusRaw.toUpperCase();
+        document.getElementById('fpsCounter').textContent = fpsVal;
+        document.getElementById('videoRes').textContent = `${data.frame_width}×${data.frame_height}`;
+        document.getElementById('dashPreviewMeta').textContent = `${data.frame_width}×${data.frame_height} • ${fpsVal} FPS`;
+        document.getElementById('sidebarEngineSub').textContent = `YOLOv8n • ${fpsVal} FPS`;
+
         const badge = document.getElementById('navStatusBadge');
         const dot = document.getElementById('navStatusDot');
-        document.getElementById('camStatus').textContent = statusText;
+        const sDot = document.getElementById('sidebarEngineDot');
+        const sTitle = document.getElementById('sidebarEngineTitle');
+
+        document.getElementById('state-loading').hidden = true;
+        document.getElementById('state-reconnecting').hidden = true;
+        document.getElementById('state-disconnected').hidden = true;
+
         if (statusRaw === 'running') {
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container border border-success text-[11px] font-semibold tracking-wide';
-          dot.className = 'w-2 h-2 rounded-full bg-success';
-        } else if (statusRaw === 'reconnecting' || statusRaw === 'ffmpeg not found') {
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-950 text-red-200 border border-danger text-[11px] font-semibold tracking-wide';
+          badge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-success/15 text-success font-mono text-mono-sm';
+          dot.className = 'w-2 h-2 rounded-full bg-success animate-pulse';
+          sDot.className = 'w-2.5 h-2.5 rounded-full bg-success animate-pulse shrink-0';
+          sTitle.textContent = 'Engine Aktif';
+        } else if (statusRaw === 'reconnecting') {
+          badge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning/15 text-warning font-mono text-mono-sm';
+          dot.className = 'w-2 h-2 rounded-full bg-warning animate-pulse';
+          sDot.className = 'w-2.5 h-2.5 rounded-full bg-warning animate-pulse shrink-0';
+          sTitle.textContent = 'Reconnecting...';
+          document.getElementById('state-reconnecting').hidden = false;
+        } else if (statusRaw === 'ffmpeg not found') {
+          badge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-danger/15 text-danger font-mono text-mono-sm';
           dot.className = 'w-2 h-2 rounded-full bg-danger';
+          sDot.className = 'w-2.5 h-2.5 rounded-full bg-danger shrink-0';
+          sTitle.textContent = 'FFmpeg Error';
+          document.getElementById('state-disconnected').hidden = false;
         } else {
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container border border-warning text-[11px] font-semibold tracking-wide';
-          dot.className = 'w-2 h-2 rounded-full bg-warning';
+          badge.className = 'inline-flex items-center gap-xs px-md py-xs rounded-full bg-warning/15 text-warning font-mono text-mono-sm';
+          dot.className = 'w-2 h-2 rounded-full bg-warning animate-pulse';
+          sDot.className = 'w-2.5 h-2.5 rounded-full bg-warning animate-pulse shrink-0';
+          sTitle.textContent = 'Memuat Stream...';
+          document.getElementById('state-loading').hidden = false;
         }
 
-        const fpsVal = (data.fps ?? 0).toFixed(1);
-        document.getElementById('videoRes').textContent = `${data.frame_width}×${data.frame_height} · ${fpsVal} FPS`;
-        document.getElementById('videoClock').textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
-
+        // Overlay toggle state
         showOverlay = data.show_overlay !== false;
         document.getElementById('overlayBtnText').textContent = showOverlay ? 'Sembunyikan Garis' : 'Tampilkan Garis';
 
-        const modeText = data.calibration_mode === 'homography' ? '4-Point Homography' : 'Auto-Scale (Otomatis)';
-        const zoneText = data.calibration_mode === 'homography'
-          ? `${data.zone_width_meters} × ${data.zone_length_meters} m`
-          : 'Otomatis (~2.0 m lebar mobil)';
-
+        // Calibration status & 4-point readout
+        const aiCal = data.auto_calibration || {};
+        let modeText = '4-Point Homography';
+        let zoneText = `${data.zone_width_meters} × ${data.zone_length_meters} m`;
+        if (data.calibration_mode !== 'homography') {
+          if (data.auto_calibrated) {
+            const confPct = Math.round((aiCal.confidence || 0) * 100);
+            modeText = `AI Auto-Homography (${confPct}%)`;
+          } else {
+            const col = aiCal.tracks_collected ?? 0;
+            const need = aiCal.tracks_needed ?? 8;
+            modeText = `AI Auto-Kalibrasi (${col}/${need})`;
+            zoneText = 'Mempelajari jalan...';
+          }
+        }
         document.getElementById('modeLabel').textContent = modeText;
         document.getElementById('distLabel').textContent = zoneText;
-        document.getElementById('dashMode').textContent = `${modeText} (${zoneText})`;
-        document.getElementById('dashSamples').textContent = `${data.speed_sample_count} kendaraan · ${fpsVal} FPS`;
+        document.getElementById('dashMode').textContent = modeText;
+        document.getElementById('dashZone').textContent = zoneText;
 
-        const avg = data.avg_speed_kmh.toFixed(1);
-        document.getElementById('avgSpeed').textContent = avg;
-        document.getElementById('dashAvgSpeed').textContent = avg;
+        const pts = data.homography_points || [];
+        for (let i = 0; i < 4; i++) {
+          const el = document.getElementById(`pt-${i}-readout`);
+          if (el) el.textContent = pts[i] ? `(${pts[i][0]}, ${pts[i][1]})` : '(-, -)';
+        }
+        // Sync inline inputs only when user is not editing them
+        const inW = document.getElementById('inlineWidth');
+        const inL = document.getElementById('inlineLength');
+        if (document.activeElement !== inW && data.zone_width_meters > 0) inW.value = data.zone_width_meters;
+        if (document.activeElement !== inL && data.zone_length_meters > 0) inL.value = data.zone_length_meters;
 
-        document.getElementById('cntCar').textContent = data.counts.car;
-        document.getElementById('cntMoto').textContent = data.counts.motorcycle;
-        document.getElementById('cntBus').textContent = data.counts.bus;
-        document.getElementById('cntTruck').textContent = data.counts.truck;
+        // Speed Gauge & KPI counts
+        const avgNum = Number(data.avg_speed_kmh || 0);
+        const avgStr = avgNum.toFixed(1);
+        document.getElementById('avgSpeed').textContent = avgStr;
+        document.getElementById('dashAvgSpeed').textContent = avgStr;
+        document.getElementById('speedTrendBadge').textContent = `${avgStr} km/j`;
 
-        document.getElementById('dashCar').textContent = data.counts.car;
-        document.getElementById('dashMoto').textContent = data.counts.motorcycle;
-        document.getElementById('dashBus').textContent = data.counts.bus;
-        document.getElementById('dashTruck').textContent = data.counts.truck;
+        const gaugeArc = document.getElementById('gauge-arc');
+        const arcLen = Math.min(avgNum / 120, 1) * 251;
+        gaugeArc.setAttribute('stroke-dasharray', `${arcLen.toFixed(1)} 251`);
+        const speedPill = document.getElementById('speedStatusPill');
+        if (avgNum === 0) {
+          gaugeArc.setAttribute('stroke', '#38BDF8');
+          speedPill.textContent = 'Standby';
+          speedPill.className = 'px-sm py-xs rounded-full bg-primary/15 text-primary font-mono text-mono-sm';
+        } else if (avgNum < 60) {
+          gaugeArc.setAttribute('stroke', '#10B981');
+          speedPill.textContent = 'Normal';
+          speedPill.className = 'px-sm py-xs rounded-full bg-success/15 text-success font-mono text-mono-sm';
+        } else if (avgNum <= 100) {
+          gaugeArc.setAttribute('stroke', '#F59E0B');
+          speedPill.textContent = 'Cepat';
+          speedPill.className = 'px-sm py-xs rounded-full bg-warning/15 text-warning font-mono text-mono-sm';
+        } else {
+          gaugeArc.setAttribute('stroke', '#EF4444');
+          speedPill.textContent = 'Tinggi';
+          speedPill.className = 'px-sm py-xs rounded-full bg-danger/15 text-danger font-mono text-mono-sm';
+        }
 
-        document.getElementById('eventsBody').innerHTML = data.recent_events.map(ev => `
-          <tr class="hover:bg-surface-container-high">
-            <td class="px-3 py-2 font-mono text-primary tabular-nums">#${ev.id}</td>
-            <td class="px-3 py-2 text-on-surface">${ev.type}</td>
-            <td class="px-3 py-2 font-mono text-on-surface tabular-nums">${ev.speed_kmh !== null ? ev.speed_kmh + ' km/h' : '-'}</td>
-            <td class="px-3 py-2 font-mono text-on-surface-variant tabular-nums">${ev.time}</td>
-          </tr>
-        `).join('');
+        const cCar = data.counts.car || 0;
+        const cMoto = data.counts.motorcycle || 0;
+        const cBus = data.counts.bus || 0;
+        const cTruck = data.counts.truck || 0;
+        const total = cCar + cMoto + cBus + cTruck;
 
-        renderHistoryTable();
+        document.getElementById('cntCar').textContent = cCar;
+        document.getElementById('cntMoto').textContent = cMoto;
+        document.getElementById('cntBus').textContent = cBus;
+        document.getElementById('cntTruck').textContent = cTruck;
+
+        document.getElementById('dashTotal').textContent = total;
+        document.getElementById('dashCar').textContent = cCar;
+        document.getElementById('dashMoto').textContent = cMoto;
+        document.getElementById('dashBus').textContent = cBus;
+        document.getElementById('dashTruck').textContent = cTruck;
+        document.getElementById('dashSamples').textContent = `${data.speed_sample_count} unit`;
+        document.getElementById('dashSessionBadge').textContent = `Live • ${total} kendaraan • ${fpsVal} FPS`;
+
+        const pct = (v) => total > 0 ? `${Math.round((v / total) * 100)}%` : '0%';
+        document.getElementById('dashCarPct').textContent = pct(cCar);
+        document.getElementById('dashMotoPct').textContent = pct(cMoto);
+        document.getElementById('dashBusPct').textContent = pct(cBus);
+        document.getElementById('dashTruckPct').textContent = pct(cTruck);
+        document.getElementById('legCarPct').textContent = pct(cCar);
+        document.getElementById('legMotoPct').textContent = pct(cMoto);
+        document.getElementById('legBusPct').textContent = pct(cBus);
+        document.getElementById('legTruckPct').textContent = pct(cTruck);
+        document.getElementById('donutTotal').textContent = total;
+
+        // Donut ring arcs (circumference = 427)
+        const C = 427;
+        if (total > 0) {
+          const lCar = (cCar / total) * C;
+          const lMoto = (cMoto / total) * C;
+          const lTruck = (cTruck / total) * C;
+          const lBus = (cBus / total) * C;
+          document.getElementById('donut-car').setAttribute('stroke-dasharray', `${lCar} ${C}`);
+          document.getElementById('donut-car').setAttribute('stroke-dashoffset', '0');
+          document.getElementById('donut-moto').setAttribute('stroke-dasharray', `${lMoto} ${C}`);
+          document.getElementById('donut-moto').setAttribute('stroke-dashoffset', `${-lCar}`);
+          document.getElementById('donut-truck').setAttribute('stroke-dasharray', `${lTruck} ${C}`);
+          document.getElementById('donut-truck').setAttribute('stroke-dashoffset', `${-(lCar + lMoto)}`);
+          document.getElementById('donut-bus').setAttribute('stroke-dasharray', `${lBus} ${C}`);
+          document.getElementById('donut-bus').setAttribute('stroke-dashoffset', `${-(lCar + lMoto + lTruck)}`);
+        }
+
+        // Category horizontal bars
+        const maxCat = Math.max(cCar, cMoto, cTruck, cBus, 1);
+        document.getElementById('barCarVal').textContent = cCar;
+        document.getElementById('barMotoVal').textContent = cMoto;
+        document.getElementById('barTruckVal').textContent = cTruck;
+        document.getElementById('barBusVal').textContent = cBus;
+        document.getElementById('barCarFill').style.width = `${Math.round((cCar / maxCat) * 100)}%`;
+        document.getElementById('barMotoFill').style.width = `${Math.round((cMoto / maxCat) * 100)}%`;
+        document.getElementById('barTruckFill').style.width = `${Math.round((cTruck / maxCat) * 100)}%`;
+        document.getElementById('barBusFill').style.width = `${Math.round((cBus / maxCat) * 100)}%`;
+
+        // Accumulate session events (deduplicated)
+        (data.recent_events || []).slice().reverse().forEach((ev) => {
+          const key = `${currentCam}_${ev.id}_${ev.time}`;
+          if (!seenEventKeys.has(key)) {
+            seenEventKeys.add(key);
+            sessionEvents.unshift({ ...ev, cam_id: currentCam, cam_name: data.name });
+            if (sessionEvents.length > 500) sessionEvents.pop();
+          }
+        });
+
+        // Push live chart point every 5 seconds
+        const nowMs = Date.now();
+        if (nowMs - lastChartPushTs >= 5000) {
+          lastChartPushTs = nowMs;
+          const lbl = new Date().toLocaleTimeString('id-ID', { hour12: false }).slice(0, 5);
+          volumeHistory.push({ label: lbl, total });
+          speedHistory.push({ label: lbl, speed: avgNum });
+          if (volumeHistory.length > 12) volumeHistory.shift();
+          if (speedHistory.length > 12) speedHistory.shift();
+          if (activeTab === 'dashboard') {
+            renderDashboardCharts();
+            refreshDashboardSnapshot(false);
+          }
+        }
+
+        if (!feedPaused) renderLiveFeed(data.recent_events || []);
+        if (activeTab === 'riwayat') renderHistoryTable();
       } catch (_) {}
     }
 
+    // ==================== LIVE DETECTION FEED ====================
+    function toggleFeedPause() {
+      feedPaused = !feedPaused;
+      document.getElementById('pause-feed-text').textContent = feedPaused ? 'Lanjut' : 'Jeda';
+      document.getElementById('pause-feed-icon').setAttribute('data-lucide', feedPaused ? 'play' : 'pause');
+      lucide.createIcons();
+    }
+
+    function renderLiveFeed(events) {
+      const container = document.getElementById('live-feed-list');
+      if (!events.length) {
+        container.innerHTML = '<p class="text-body-sm text-text-secondary text-center py-lg">Menunggu kendaraan melintas garis deteksi...</p>';
+        return;
+      }
+      container.innerHTML = events.slice(0, 20).map((ev) => {
+        const meta = TYPE_META[ev.type] || TYPE_META.car;
+        const dirText = ev.direction === 'SIDE_1_TO_2' ? 'Arah 1 → 2' : 'Arah 2 → 1';
+        const spd = ev.speed_kmh !== null && ev.speed_kmh !== undefined ? `${ev.speed_kmh} km/j` : '-';
+        return `
+          <div class="bg-surface-secondary border border-border-subtle rounded-md p-md flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-md min-w-0">
+              <div class="w-8 h-8 rounded-sm ${meta.bg} ${meta.color} flex items-center justify-center shrink-0">
+                <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="font-mono text-mono-sm ${meta.color} tabular-nums">#${ev.id} • ${meta.label}</p>
+                <p class="font-body text-label-sm text-text-secondary flex items-center gap-xs truncate">
+                  <span>${dirText}</span><span>•</span><span class="font-mono tabular-nums">${ev.time}</span>
+                </p>
+              </div>
+            </div>
+            <span class="font-mono text-mono-md text-text-primary font-semibold tabular-nums shrink-0">${spd}</span>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ==================== DASHBOARD SVG CHARTS ====================
+    function renderDashboardCharts() {
+      // 1. Area chart (Volume)
+      const areaFill = document.getElementById('area-fill-path');
+      const areaLine = document.getElementById('area-line-path');
+      const areaPts = document.getElementById('area-points');
+      const areaX = document.getElementById('area-x-labels');
+      const areaY = document.getElementById('area-y-labels');
+
+      const vData = volumeHistory.length >= 2 ? volumeHistory : [
+        { label: 'Mulai', total: 0 },
+        { label: 'Kini', total: Number(document.getElementById('dashTotal').textContent) || 0 },
+      ];
+      const maxV = Math.max(...vData.map((d) => d.total), 10);
+      const yTicks = [maxV, Math.round(maxV * 0.66), Math.round(maxV * 0.33), 0];
+      areaY.innerHTML = yTicks.map((v, i) => `<text x="0" y="${29 + i * 55}">${v}</text>`).join('');
+      document.getElementById('areaPeakReadout').textContent = `Total: ${vData[vData.length - 1].total} unit`;
+
+      const coords = vData.map((d, i) => {
+        const x = 40 + (i / Math.max(vData.length - 1, 1)) * 580;
+        const y = 190 - (d.total / maxV) * 165;
+        return { x, y, label: d.label, total: d.total };
+      });
+      const lineD = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      areaLine.setAttribute('d', lineD);
+      areaFill.setAttribute('d', `${lineD} L${coords[coords.length - 1].x.toFixed(1)},190 L40,190 Z`);
+      areaPts.innerHTML = coords.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#38BDF8" stroke="#080D17" stroke-width="1.5"></circle>`).join('');
+      areaX.innerHTML = coords.filter((_, i) => i % Math.max(1, Math.floor(coords.length / 6)) === 0 || i === coords.length - 1)
+        .map((p) => `<text x="${p.x.toFixed(1)}" y="214">${p.label}</text>`).join('');
+
+      // 2. Speed Trend Line Chart
+      const sLine = document.getElementById('speed-line-path');
+      const sPts = document.getElementById('speed-points');
+      const sData = speedHistory.length >= 2 ? speedHistory : [
+        { label: 'Mulai', speed: 0 },
+        { label: 'Kini', speed: Number(document.getElementById('dashAvgSpeed').textContent) || 0 },
+      ];
+      const sCoords = sData.map((d, i) => {
+        const x = 35 + (i / Math.max(sData.length - 1, 1)) * 310;
+        const y = 160 - (Math.min(d.speed, 120) / 120) * 135;
+        return { x, y };
+      });
+      sLine.setAttribute('d', sCoords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+      sPts.innerHTML = sCoords.map((p) => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#6366F1" stroke="#080D17" stroke-width="1.5"></circle>`).join('');
+    }
+
+    // ==================== HISTORY TABLE & CSV ====================
+    function toggleHistSort(key) {
+      if (histSortKey === key) histSortAsc = !histSortAsc;
+      else { histSortKey = key; histSortAsc = false; }
+      renderHistoryTable();
+    }
+
+    function changeHistPage(delta) {
+      histPage = Math.max(1, histPage + delta);
+      renderHistoryTable();
+    }
+
+    function resetHistoryFilters() {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-type').value = 'all';
+      document.getElementById('filter-direction').value = 'all';
+      document.getElementById('filter-speed').value = 'all';
+      histPage = 1;
+      renderHistoryTable();
+    }
+
     function renderHistoryTable() {
-      if (!latestStats) return;
-      const filter = document.getElementById('histFilterType').value;
-      const rows = latestStats.recent_events.filter(ev => filter === 'all' || ev.type === filter);
-      document.getElementById('histBody').innerHTML = rows.map(ev => `
-        <tr class="hover:bg-surface-container-high">
-          <td class="px-4 py-2.5 font-mono text-primary tabular-nums">#${ev.id}</td>
-          <td class="px-4 py-2.5 text-on-surface">${ev.type}</td>
-          <td class="px-4 py-2.5 font-mono text-[11px] text-on-surface-variant">${ev.direction}</td>
-          <td class="px-4 py-2.5 font-mono text-on-surface tabular-nums">${ev.speed_kmh !== null ? ev.speed_kmh + ' km/h' : '-'}</td>
-          <td class="px-4 py-2.5 font-mono text-on-surface-variant tabular-nums">${ev.time}</td>
-        </tr>
-      `).join('');
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+      const fType = document.getElementById('filter-type').value;
+      const fDir = document.getElementById('filter-direction').value;
+      const fSpeed = document.getElementById('filter-speed').value;
+
+      // Summary KPIs from all sessionEvents
+      const validSpeeds = sessionEvents.map((e) => e.speed_kmh).filter((v) => v !== null && v !== undefined);
+      document.getElementById('histTotalCount').textContent = sessionEvents.length;
+      document.getElementById('histAvgSpeed').textContent = validSpeeds.length
+        ? (validSpeeds.reduce((a, b) => a + b, 0) / validSpeeds.length).toFixed(1)
+        : '0.0';
+      document.getElementById('histMaxSpeed').textContent = validSpeeds.length
+        ? Math.max(...validSpeeds).toFixed(1)
+        : '0.0';
+
+      const countsByType = {};
+      sessionEvents.forEach((e) => { countsByType[e.type] = (countsByType[e.type] || 0) + 1; });
+      const topEntry = Object.entries(countsByType).sort((a, b) => b[1] - a[1])[0];
+      if (topEntry && sessionEvents.length > 0) {
+        const meta = TYPE_META[topEntry[0]] || { label: topEntry[0] };
+        const p = Math.round((topEntry[1] / sessionEvents.length) * 100);
+        document.getElementById('histTopType').innerHTML = `${meta.label} <span class="font-mono text-mono-md text-primary tabular-nums">(${p}%)</span>`;
+      } else {
+        document.getElementById('histTopType').textContent = '-';
+      }
+
+      let filtered = sessionEvents.filter((ev) => {
+        if (q && !String(ev.id).includes(q) && !(ev.cam_id || '').toLowerCase().includes(q)) return false;
+        if (fType !== 'all' && ev.type !== fType) return false;
+        if (fDir !== 'all' && ev.direction !== fDir) return false;
+        const s = ev.speed_kmh ?? -1;
+        if (fSpeed === 'low' && !(s >= 0 && s < 40)) return false;
+        if (fSpeed === 'mid' && !(s >= 40 && s <= 60)) return false;
+        if (fSpeed === 'high' && !(s > 60)) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const va = a[histSortKey] ?? -1;
+        const vb = b[histSortKey] ?? -1;
+        if (va < vb) return histSortAsc ? -1 : 1;
+        if (va > vb) return histSortAsc ? 1 : -1;
+        return 0;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / histPageSize));
+      if (histPage > totalPages) histPage = totalPages;
+      const start = (histPage - 1) * histPageSize;
+      const slice = filtered.slice(start, start + histPageSize);
+
+      const tbody = document.getElementById('histBody');
+      if (!slice.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-lg py-xl text-center text-body-md text-text-secondary">Belum ada data kendaraan yang cocok.</td></tr>';
+      } else {
+        tbody.innerHTML = slice.map((ev) => {
+          const meta = TYPE_META[ev.type] || TYPE_META.car;
+          const spd = ev.speed_kmh !== null && ev.speed_kmh !== undefined ? `${ev.speed_kmh.toFixed(1)} km/j` : '-';
+          const spdDot = (ev.speed_kmh || 0) > 60 ? 'bg-warning' : 'bg-success';
+          const dirLabel = ev.direction === 'SIDE_1_TO_2' ? 'Arah 1 → 2' : 'Arah 2 → 1';
+          return `
+            <tr class="hover:bg-surface-elevated/60 transition-colors duration-state-change">
+              <td class="px-lg py-md font-mono text-mono-md text-primary tabular-nums">#${ev.id}</td>
+              <td class="px-lg py-md">
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full ${meta.bg} ${meta.color} font-body text-label-sm font-medium">
+                  <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i><span>${meta.label}</span>
+                </span>
+              </td>
+              <td class="px-lg py-md font-mono text-mono-sm text-text-secondary">${ev.cam_id || currentCam}</td>
+              <td class="px-lg py-md font-body text-body-sm text-text-primary">${dirLabel}</td>
+              <td class="px-lg py-md text-right font-mono text-mono-md text-text-primary tabular-nums">
+                <span class="inline-flex items-center gap-xs justify-end">
+                  <span class="w-2 h-2 rounded-full ${spdDot}"></span><span>${spd}</span>
+                </span>
+              </td>
+              <td class="px-lg py-md text-right font-mono text-mono-sm text-text-secondary tabular-nums">${ev.time} WIB</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('pagination-info').textContent = filtered.length
+        ? `Menampilkan ${start + 1}–${start + slice.length} dari ${filtered.length} data`
+        : '0 data ditemukan';
+      document.getElementById('page-indicator').textContent = `${histPage} / ${totalPages}`;
+      document.getElementById('prev-page-btn').disabled = histPage <= 1;
+      document.getElementById('next-page-btn').disabled = histPage >= totalPages;
+      lucide.createIcons();
     }
 
     function exportCsv() {
-      if (!latestStats || !latestStats.recent_events.length) {
-        return alert('Belum ada data kendaraan melintas untuk di-export.');
-      }
-      const header = 'ID,Jenis,Arah,Kecepatan_kmh,Waktu\n';
-      const body = latestStats.recent_events.map(ev =>
-        `${ev.id},${ev.type},${ev.direction},${ev.speed_kmh ?? ''},${ev.time}`
+      if (!sessionEvents.length) return alert('Belum ada data kendaraan melintas untuk di-export.');
+      const header = 'ID,Kamera,Jenis,Arah,Kecepatan_kmh,Waktu\n';
+      const body = sessionEvents.map((ev) =>
+        `${ev.id},${ev.cam_id || currentCam},${ev.type},${ev.direction},${ev.speed_kmh ?? ''},${ev.time}`
       ).join('\n');
       const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `streetvision_${currentCam}.csv`;
+      a.download = `streetvision_${currentCam || 'all'}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+      const t = document.getElementById('csv-toast');
+      t.hidden = false;
+      setTimeout(() => { t.hidden = true; }, 3000);
     }
 
-    setInterval(fetchStats, 1000);
-
-    function toggleFullscreen() {
-      const wrap = document.getElementById('videoWrap');
-      if (!document.fullscreenElement) {
-        wrap.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
-    }
-
-    document.addEventListener('fullscreenchange', () => {
-      const isFs = !!document.fullscreenElement;
-      document.getElementById('fsIcon').innerHTML = isFs
-        ? '<path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>'
-        : '<path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>';
-    });
-
+    // ==================== OVERLAY & CALIBRATION ====================
     async function toggleOverlay() {
       if (!currentCam) return;
       showOverlay = !showOverlay;
@@ -579,16 +1745,44 @@
       await fetch(`/api/cameras/${currentCam}/overlay`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ show: showOverlay })
+        body: JSON.stringify({ show: showOverlay }),
       });
     }
 
-    // --- Kalibrasi 4-Titik ---
+    async function saveInlineDimensions() {
+      if (!currentCam || !latestStats) return;
+      const pts = latestStats.homography_points;
+      if (!pts || pts.length !== 4) return openCalibrate();
+      const w_m = parseFloat(document.getElementById('inlineWidth').value) || 7.0;
+      const l_m = parseFloat(document.getElementById('inlineLength').value) || 10.0;
+      await fetch(`/api/cameras/${currentCam}/calibrate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          calibration_mode: 'homography',
+          homography_points: pts,
+          zone_width_meters: w_m,
+          zone_length_meters: l_m,
+        }),
+      });
+      document.getElementById('calib-feedback').textContent = `Dimensi zona disimpan (${w_m}m × ${l_m}m). Matriks Homography diperbarui.`;
+      loadCameras(currentCam);
+      fetchStats();
+    }
+
+    async function quickAiCalibrate() {
+      openCalibrate();
+      setTimeout(runAiAutoCalibrate, 300);
+    }
+
     function openCalibrate() {
-      calPoints = [];
-      const modal = document.getElementById('calModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      calPoints = (latestStats && latestStats.homography_points && latestStats.homography_points.length === 4)
+        ? latestStats.homography_points.map((p) => [...p])
+        : [];
+      if (latestStats && latestStats.zone_width_meters > 0) document.getElementById('calWidth').value = latestStats.zone_width_meters;
+      if (latestStats && latestStats.zone_length_meters > 0) document.getElementById('calLength').value = latestStats.zone_length_meters;
+
+      document.getElementById('calModal').hidden = false;
       snapshotImg = new Image();
       snapshotImg.onload = () => {
         const canvas = document.getElementById('calCanvas');
@@ -598,12 +1792,11 @@
       };
       snapshotImg.src = `/api/cameras/${currentCam}/snapshot?t=${Date.now()}`;
       updateStepText();
+      lucide.createIcons();
     }
 
     function closeCalibrate() {
-      const modal = document.getElementById('calModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      document.getElementById('calModal').hidden = true;
     }
 
     function resetCalPoints() {
@@ -614,11 +1807,11 @@
 
     function updateStepText() {
       const steps = [
-        '1/4: Klik sudut Kiri Atas (Top-Left) kotak jalan',
-        '2/4: Klik sudut Kanan Atas (Top-Right) kotak jalan',
-        '3/4: Klik sudut Kanan Bawah (Bottom-Right) kotak jalan',
-        '4/4: Klik sudut Kiri Bawah (Bottom-Left) kotak jalan',
-        '4 sudut siap! Isi Lebar & Panjang meter, lalu klik Simpan Kalibrasi.'
+        '1/4: Klik sudut Kiri Atas (TL), atau tekan "AI Auto-Kalibrasi".',
+        '2/4: Klik sudut Kanan Atas (TR) kotak jalan.',
+        '3/4: Klik sudut Kanan Bawah (BR) kotak jalan.',
+        '4/4: Klik sudut Kiri Bawah (BL) kotak jalan.',
+        '4 sudut siap! Geser titik dengan mouse bila perlu, lalu klik Simpan Kalibrasi.',
       ];
       document.getElementById('calStepText').textContent = steps[Math.min(calPoints.length, 4)];
     }
@@ -627,17 +1820,19 @@
       const canvas = document.getElementById('calCanvas');
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(snapshotImg, 0, 0);
+      if (snapshotImg.complete && snapshotImg.naturalWidth > 0) {
+        ctx.drawImage(snapshotImg, 0, 0);
+      }
 
       if (calPoints.length >= 2) {
-        ctx.strokeStyle = '#0EA5E9';
+        ctx.strokeStyle = '#38BDF8';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.moveTo(calPoints[0][0], calPoints[0][1]);
         for (let i = 1; i < calPoints.length; i++) ctx.lineTo(calPoints[i][0], calPoints[i][1]);
         if (calPoints.length === 4) {
           ctx.closePath();
-          ctx.fillStyle = 'rgba(14, 165, 233, 0.15)';
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
           ctx.fill();
         }
         ctx.stroke();
@@ -647,7 +1842,7 @@
         const midL = [(calPoints[0][0] + calPoints[3][0]) / 2, (calPoints[0][1] + calPoints[3][1]) / 2];
         const midR = [(calPoints[1][0] + calPoints[2][0]) / 2, (calPoints[1][1] + calPoints[2][1]) / 2];
         ctx.strokeStyle = '#F59E0B';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(midL[0], midL[1]);
         ctx.lineTo(midR[0], midR[1]);
@@ -656,39 +1851,71 @@
 
       const labels = ['TL', 'TR', 'BR', 'BL'];
       calPoints.forEach((pt, idx) => {
-        ctx.fillStyle = '#0EA5E9';
+        ctx.fillStyle = '#6366F1';
         ctx.beginPath();
-        ctx.arc(pt[0], pt[1], 7, 0, Math.PI * 2);
+        ctx.arc(pt[0], pt[1], 8, 0, Math.PI * 2);
         ctx.fill();
+        ctx.strokeStyle = '#F1F5F9';
+        ctx.lineWidth = 2;
+        ctx.stroke();
         ctx.fillStyle = '#FACC15';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(labels[idx], pt[0] + 10, pt[1] - 6);
+        ctx.font = 'bold 16px JetBrains Mono, sans-serif';
+        ctx.fillText(labels[idx], pt[0] + 12, pt[1] - 6);
       });
     }
 
-    document.getElementById('calCanvas').addEventListener('click', (e) => {
-      if (calPoints.length >= 4) return;
-      const canvas = e.target;
+    function getCanvasCoords(canvas, e) {
       const rect = canvas.getBoundingClientRect();
-      const x = Math.round((e.clientX - rect.left) * (canvas.width / rect.width));
-      const y = Math.round((e.clientY - rect.top) * (canvas.height / rect.height));
-      calPoints.push([x, y]);
-      drawCalCanvas();
-      updateStepText();
-    });
+      return [
+        Math.round((e.clientX - rect.left) * (canvas.width / rect.width)),
+        Math.round((e.clientY - rect.top) * (canvas.height / rect.height)),
+      ];
+    }
+
+    async function runAiAutoCalibrate() {
+      if (!currentCam) return;
+      const btn = document.getElementById('aiCalBtn');
+      const stepEl = document.getElementById('calStepText');
+      btn.disabled = true;
+      stepEl.textContent = 'AI sedang menganalisis lintasan kendaraan & vanishing point...';
+      try {
+        const res = await fetch(`/api/cameras/${currentCam}/auto_calibrate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ save: false }),
+        });
+        const data = await res.json();
+        if (data.status === 'ready') {
+          calPoints = data.homography_points;
+          document.getElementById('calWidth').value = data.zone_width_meters;
+          document.getElementById('calLength').value = data.zone_length_meters;
+          drawCalCanvas();
+          const confPct = Math.round((data.confidence || 0) * 100);
+          stepEl.textContent = `AI berhasil mengkalibrasi 4 titik (${data.zone_width_meters} × ${data.zone_length_meters} m • confidence ${confPct}%). Geser sudut jika perlu, lalu klik Simpan Kalibrasi.`;
+        } else {
+          stepEl.textContent = data.message || 'Data lintasan kendaraan belum cukup. Tunggu beberapa kendaraan lewat lalu coba lagi.';
+        }
+      } catch (_) {
+        stepEl.textContent = 'Gagal menjalankan AI Auto-Kalibrasi. Pastikan kamera sedang berjalan.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     async function useAutoScale() {
+      if (!currentCam) return;
       await fetch(`/api/cameras/${currentCam}/calibrate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ calibration_mode: 'auto' })
+        body: JSON.stringify({ calibration_mode: 'auto' }),
       });
       closeCalibrate();
+      loadCameras(currentCam);
       fetchStats();
     }
 
     async function saveCalibration() {
-      if (calPoints.length < 4) return alert('Klik 4 sudut kotak jalan dulu.');
+      if (calPoints.length < 4) return alert('Klik 4 sudut kotak jalan dulu atau tekan AI Auto-Kalibrasi.');
       const w_m = parseFloat(document.getElementById('calWidth').value) || 7.0;
       const l_m = parseFloat(document.getElementById('calLength').value) || 10.0;
       await fetch(`/api/cameras/${currentCam}/calibrate`, {
@@ -698,23 +1925,127 @@
           calibration_mode: 'homography',
           homography_points: calPoints,
           zone_width_meters: w_m,
-          zone_length_meters: l_m
-        })
+          zone_length_meters: l_m,
+        }),
       });
       closeCalibrate();
+      loadCameras(currentCam);
       fetchStats();
     }
 
-    // --- Tambah CCTV ---
+    // ==================== PENGATURAN CCTV (MASTER-DETAIL) ====================
+    function renderSettingsNodes() {
+      const list = document.getElementById('settingsNodeList');
+      const q = (document.getElementById('node-search')?.value || '').trim().toLowerCase();
+      document.getElementById('nodeListHeading').textContent = `Node Kamera (${camerasList.length})`;
+
+      const filtered = camerasList.filter((c) => !q || c.name.toLowerCase().includes(q) || c.cam_id.toLowerCase().includes(q));
+      list.innerHTML = filtered.map((c) => {
+        const selected = c.cam_id === selectedSettingsCam;
+        const isActive = c.cam_id === currentCam;
+        return `
+          <button type="button" onclick="loadSettingsEditor('${c.cam_id}')" class="text-left p-md rounded-lg ${selected ? 'bg-primary/10 border-primary/40' : 'bg-surface-secondary border-border-subtle hover:bg-surface-elevated'} border flex items-center justify-between gap-md transition-colors duration-state-change">
+            <div class="min-w-0">
+              <p class="font-body text-body-sm text-text-primary font-semibold truncate">${c.name}</p>
+              <p class="font-mono text-mono-sm text-text-secondary truncate">${c.cam_id} • ${c.calibration_mode}</p>
+            </div>
+            <span class="w-2.5 h-2.5 rounded-full ${isActive ? 'bg-success animate-pulse' : 'bg-border-subtle'} shrink-0"></span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function loadSettingsEditor(camId) {
+      const c = camerasList.find((x) => x.cam_id === camId);
+      if (!c) return;
+      selectedSettingsCam = camId;
+      document.getElementById('cfg-subtitle').textContent = `${c.cam_id} • ${c.calibration_mode === 'homography' ? '4-Point Homography' : 'AI Auto-Kalibrasi'}`;
+      document.getElementById('cfg-name').value = c.name;
+      document.getElementById('cfg-id').value = c.cam_id;
+      document.getElementById('cfg-source').value = c.source;
+      document.getElementById('cfg-mode').value = c.calibration_mode || 'auto';
+      document.getElementById('cfg-width').value = c.zone_width_meters ?? 7.0;
+      document.getElementById('cfg-length').value = c.zone_length_meters ?? 10.0;
+      renderSettingsNodes();
+    }
+
+    function showSettingsToast(msg) {
+      const t = document.getElementById('save-toast');
+      document.getElementById('save-toast-text').textContent = msg;
+      t.hidden = false;
+      setTimeout(() => { t.hidden = true; }, 3200);
+    }
+
+    async function saveSelectedCameraConfig() {
+      if (!selectedSettingsCam) return;
+      const payload = {
+        name: document.getElementById('cfg-name').value.trim(),
+        source: document.getElementById('cfg-source').value.trim(),
+        calibration_mode: document.getElementById('cfg-mode').value,
+        zone_width_meters: parseFloat(document.getElementById('cfg-width').value) || 7.0,
+        zone_length_meters: parseFloat(document.getElementById('cfg-length').value) || 10.0,
+      };
+      if (!payload.name || !payload.source) return alert('Nama dan Sumber Stream wajib diisi.');
+      const res = await fetch(`/api/cameras/${selectedSettingsCam}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) return alert('Gagal menyimpan konfigurasi kamera.');
+      showSettingsToast(`Konfigurasi ${selectedSettingsCam} berhasil disimpan.`);
+      await loadCameras(currentCam);
+      loadSettingsEditor(selectedSettingsCam);
+      fetchStats();
+    }
+
+    async function deleteSelectedCamera() {
+      if (!selectedSettingsCam) return;
+      if (!confirm(`Hapus kamera "${selectedSettingsCam}" dari cameras.json?`)) return;
+      const res = await fetch(`/api/cameras/${selectedSettingsCam}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        return alert(err.detail || 'Gagal menghapus kamera.');
+      }
+      const deleted = selectedSettingsCam;
+      selectedSettingsCam = null;
+      showSettingsToast(`Kamera ${deleted} berhasil dihapus.`);
+      await loadCameras();
+      if (camerasList.length) {
+        if (currentCam === deleted) switchCamera(camerasList[0].cam_id);
+        loadSettingsEditor(camerasList[0].cam_id);
+      }
+    }
+
+    function openSelectedInMonitoring() {
+      if (!selectedSettingsCam) return;
+      switchCamera(selectedSettingsCam);
+      switchTab('monitoring');
+    }
+
+    function openSelectedCalibrate() {
+      if (!selectedSettingsCam) return;
+      if (currentCam !== selectedSettingsCam) switchCamera(selectedSettingsCam);
+      switchTab('monitoring');
+      setTimeout(openCalibrate, 250);
+    }
+
+    async function resetSelectedAiCal() {
+      if (!selectedSettingsCam) return;
+      await fetch(`/api/cameras/${selectedSettingsCam}/auto_calibrate/reset`, { method: 'POST' });
+      showSettingsToast(`Pembelajaran AI untuk ${selectedSettingsCam} direset.`);
+      fetchStats();
+    }
+
+    // ==================== ADD CAMERA MODAL ====================
     function openAddCamera() {
-      const m = document.getElementById('addModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
+      document.getElementById('newCamId').value = '';
+      document.getElementById('newCamName').value = '';
+      document.getElementById('newCamSource').value = '';
+      document.getElementById('addModal').hidden = false;
+      lucide.createIcons();
     }
     function closeAddCamera() {
-      const m = document.getElementById('addModal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
+      document.getElementById('addModal').hidden = true;
     }
 
     async function submitNewCamera() {
@@ -725,15 +2056,59 @@
       const res = await fetch('/api/cameras', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cam_id, name, source })
+        body: JSON.stringify({ cam_id, name, source, calibration_mode: 'auto' }),
       });
       if (!res.ok) return alert('Gagal menambah kamera (ID mungkin sudah ada).');
+      const data = await res.json();
       closeAddCamera();
-      loadCameras(cam_id);
+      await loadCameras(data.cam_id);
+      switchCamera(data.cam_id);
+      switchTab('monitoring');
     }
 
+    // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', () => {
-      if (window.lucide) lucide.createIcons();
+      lucide.createIcons();
+      updateClocks();
+      setInterval(updateClocks, 1000);
+      setInterval(fetchStats, 1000);
+
+      document.getElementById('sidebar-toggle-btn').addEventListener('click', () => {
+        document.getElementById('app-sidebar').classList.toggle('sidebar-collapsed');
+      });
+
+      document.getElementById('cameraSelectTop').addEventListener('change', (e) => {
+        switchCamera(e.target.value);
+      });
+
+      // Draggable / Clickable 4-Point Calibration Canvas
+      const calCanvasEl = document.getElementById('calCanvas');
+      calCanvasEl.addEventListener('mousedown', (e) => {
+        const [x, y] = getCanvasCoords(calCanvasEl, e);
+        const hitRadius = Math.max(18, calCanvasEl.width * 0.018);
+        for (let i = 0; i < calPoints.length; i++) {
+          if (Math.hypot(calPoints[i][0] - x, calPoints[i][1] - y) <= hitRadius) {
+            draggingIdx = i;
+            return;
+          }
+        }
+        if (calPoints.length < 4) {
+          calPoints.push([x, y]);
+          drawCalCanvas();
+          updateStepText();
+        }
+      });
+      calCanvasEl.addEventListener('mousemove', (e) => {
+        if (draggingIdx === -1) return;
+        const [x, y] = getCanvasCoords(calCanvasEl, e);
+        calPoints[draggingIdx] = [
+          Math.max(0, Math.min(calCanvasEl.width, x)),
+          Math.max(0, Math.min(calCanvasEl.height, y)),
+        ];
+        drawCalCanvas();
+      });
+      window.addEventListener('mouseup', () => { draggingIdx = -1; });
+
       loadCameras();
     });
   </script>
